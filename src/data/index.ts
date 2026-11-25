@@ -244,11 +244,14 @@ export interface Project {
   challenges?: string[];
   lessons?: string[];
   year?: string;
+  /** Screenshot in /public/work, shown in the case study and the hover preview. */
+  shot?: { src: string; width: number; height: number; label: string };
 }
 
 export const projects: Project[] = [
   {
     slug: "cerevia",
+    shot: { src: "/work/cerevia.jpg", width: 1280, height: 720, label: "Cerevia demo, approval screen" },
     caseStudy: {
       problem: "Late stroke consults and uncovered shifts get noticed only once they are already late.",
       built: "An event-replay engine that spots coverage gaps 90 minutes ahead and proposes the cheapest safe fix.",
@@ -267,7 +270,7 @@ export const projects: Project[] = [
       "Won the Sevaro / Rutgers Health Hack: detects breaching consults, demand surges, and coverage gaps up to 90 minutes ahead, then proposes the cheapest safe fix and runs it end to end with an append-only audit log.",
     links: [
       { type: "video", url: "https://youtu.be/FweJcTVSq0c" },
-      { type: "source", url: "https://github.com/RishiiShah/Health-Hack" },
+      { type: "source", url: "https://github.com/RishiiShah/Cerevia" },
     ],
     metrics: [
       { label: "Lookahead", value: "90 min" },
@@ -290,6 +293,7 @@ export const projects: Project[] = [
   },
   {
     slug: "planyt",
+    shot: { src: "/work/planyt.jpg", width: 1200, height: 750, label: "planyt.tech" },
     caseStudy: {
       problem: "Days out in New York fall apart on logistics: zig-zag routes, peak crowds, closed doors.",
       built: "One sentence in, an ordered itinerary timed to travel, opening hours and subway crowds.",
@@ -370,6 +374,7 @@ export const projects: Project[] = [
   },
   {
     slug: "composur",
+    shot: { src: "/work/composur.jpg", width: 1280, height: 800, label: "composur.tech" },
     caseStudy: {
       problem: "Mock interview tools give vague feedback that drifts from one session to the next.",
       built: "RAG over a curated question corpus, Gemini strict-schema grading, and a Go verdict engine.",

@@ -36,11 +36,11 @@ export function Pipeline({ stages }: { stages: PipelineStage[] }) {
           <li key={s.label} className="flex flex-col md:flex-1 md:flex-row">
             <div
               onPointerEnter={() => setHeld(i)}
-              className={`flex-1 rounded-2xl border-2 bg-bg p-4 transition-all duration-500 ease-[cubic-bezier(0.34,1.6,0.5,1)] ${
+              className={`flex-1 rounded-2xl border-2 bg-bg p-4 transition-[transform,border-color,box-shadow] duration-300 ease-out ${
                 on ? "-translate-y-1 border-accent shadow-[3px_3px_0_var(--color-accent)]" : passed ? "border-ink/40" : "border-line-2"
               }`}
             >
-              <span className={`font-mono text-xs ${on ? "text-accent" : "text-ink-3"}`}>0{i + 1}</span>
+              <span className={`font-mono text-xs ${on ? "text-accent-text" : "text-ink-3"}`}>0{i + 1}</span>
               <p className="mt-2 font-display text-lg font-semibold leading-tight tracking-tight">{s.label}</p>
               <p className="mt-1.5 text-sm leading-snug text-ink-2">{s.detail}</p>
             </div>

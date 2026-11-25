@@ -47,12 +47,12 @@ export function ThemeToggle() {
       type="button"
       onClick={toggle}
       aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
-      className="group relative grid size-9 place-items-center overflow-hidden rounded-full border border-line-2 transition-colors hover:border-ink"
+      className="group relative grid size-11 place-items-center md:size-9 overflow-hidden rounded-full border border-line-2 transition-colors hover:border-ink"
     >
       <svg
         aria-hidden
         viewBox="0 0 24 24"
-        className={`absolute size-[1.15rem] text-ink transition-all duration-500 ease-[cubic-bezier(0.34,1.6,0.5,1)] ${
+        className={`absolute size-[1.15rem] text-ink transition-[transform,opacity] duration-300 ease-out ${
           dark ? "translate-y-6 scale-50 opacity-0" : "group-hover:rotate-45"
         }`}
         fill="none"
@@ -66,7 +66,7 @@ export function ThemeToggle() {
       <svg
         aria-hidden
         viewBox="0 0 24 24"
-        className={`absolute size-[1.15rem] text-ink transition-all duration-500 ease-[cubic-bezier(0.34,1.6,0.5,1)] ${
+        className={`absolute size-[1.15rem] text-ink transition-[transform,opacity] duration-300 ease-out ${
           dark ? "group-hover:-rotate-12" : "-translate-y-6 scale-50 opacity-0"
         }`}
         fill="none"

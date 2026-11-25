@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Geist, Instrument_Serif, JetBrains_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Caveat, Geist, JetBrains_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { Cursor } from "@/components/Cursor";
+import { HashScroll } from "@/components/HashScroll";
 import { bio } from "@/data";
 import { buildStructuredData } from "@/lib/structured-data";
 import { getSiteUrl, sanitizeForMeta } from "@/lib/site";
@@ -19,12 +20,11 @@ const geist = Geist({
   display: "swap",
 });
 
-const instrument = Instrument_Serif({
-  variable: "--font-instrument",
+const hand = Caveat({
+  variable: "--font-hand",
   subsets: ["latin"],
   display: "swap",
-  weight: "400",
-  style: ["normal", "italic"],
+  weight: ["500", "600"],
 });
 
 const mono = JetBrains_Mono({
@@ -84,7 +84,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${bricolage.variable} ${geist.variable} ${instrument.variable} ${mono.variable}`}
+      className={`${bricolage.variable} ${geist.variable} ${hand.variable} ${mono.variable}`}
       suppressHydrationWarning
     >
       <head>
@@ -94,6 +94,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="bg-bg font-sans text-ink antialiased">
         <div className="grain" aria-hidden />
         <Cursor />
+        <HashScroll />
         {children}
         <Analytics />
       </body>

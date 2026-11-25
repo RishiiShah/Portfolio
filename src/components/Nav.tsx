@@ -36,7 +36,7 @@ function useActiveSection() {
     );
     els.forEach((el) => io.observe(el));
     const onScroll = () => {
-      if (els[0] && window.scrollY < els[0].offsetTop - window.innerHeight * 0.3) setActive(null);
+      if (els[0] && els[0].getBoundingClientRect().top > window.innerHeight * 0.3) setActive(null);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
@@ -54,8 +54,17 @@ export function Nav() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
-    onScroll();
+    let ticking = false;
+    const measure = () => {
+      ticking = false;
+      setScrolled((document.documentElement.scrollTop || window.scrollY) > 40);
+    };
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(measure);
+    };
+    measure();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
@@ -76,8 +85,8 @@ export function Nav() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-500 ${
-        solid ? "border-b border-line bg-bg/80 backdrop-blur-xl" : "border-b border-transparent"
+      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color] duration-200 ${
+        solid ? "border-b border-line bg-bg" : "border-b border-transparent bg-transparent"
       }`}
     >
       <nav className="shell flex h-16 items-center justify-between gap-6" aria-label="Main">
@@ -117,7 +126,7 @@ export function Nav() {
           <a
             href="#contact"
             onClick={() => setOpen(false)}
-            className="ml-2 inline-flex h-9 items-center rounded-lg bg-accent px-4 font-medium text-accent-ink transition-transform hover:-translate-y-0.5"
+            className="ml-2 inline-flex h-11 items-center md:h-9 rounded-lg bg-accent px-4 font-medium text-accent-ink transition-transform hover:-translate-y-0.5"
           >
             Contact
           </a>
@@ -127,7 +136,7 @@ export function Nav() {
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? "Close menu" : "Open menu"}
-            className="ml-1 grid size-9 place-items-center rounded-lg border border-line-2 md:hidden"
+            className="ml-1 grid size-11 place-items-center rounded-lg border border-line-2 md:hidden"
           >
             <span aria-hidden className="relative block h-3 w-4">
               <span className={`absolute left-0 h-0.5 w-4 rounded-full bg-ink transition-all duration-300 ${open ? "top-[5px] rotate-45" : "top-0"}`} />
@@ -140,7 +149,7 @@ export function Nav() {
 
       <div
         id="mobile-menu"
-        className={`grid transition-[grid-template-rows] duration-500 ease-out-expo md:hidden ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+        className={`fold grid transition-[grid-template-rows] duration-500 ease-out-expo md:hidden ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
       >
         <div className="overflow-hidden" inert={!open}>
           <ul className="shell pb-6 pt-2">
@@ -152,7 +161,7 @@ export function Nav() {
                   aria-current={active === l.id ? "location" : undefined}
                   className="flex items-baseline justify-between py-4"
                 >
-                  <span className={`font-display text-3xl font-semibold tracking-tight ${active === l.id ? "text-accent" : ""}`}>{l.label}</span>
+                  <span className={`font-display text-3xl font-semibold tracking-tight ${active === l.id ? "text-accent-text" : ""}`}>{l.label}</span>
                   <span className="font-mono text-xs text-ink-3">0{i + 1}</span>
                 </a>
               </li>

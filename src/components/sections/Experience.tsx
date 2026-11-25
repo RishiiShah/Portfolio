@@ -421,7 +421,7 @@ export function Experience() {
                     {e.organization}
                   </h3>
                   {/* Date follows the heading in the DOM (reading order) but shows above it. */}
-                  <p className="order-1 font-mono text-sm text-accent">
+                  <p className="order-1 font-mono text-sm text-accent-text">
                     {e.when}
                     {e.location ? ` · ${e.location}` : ""}
                   </p>
@@ -431,7 +431,7 @@ export function Experience() {
                   {e.highlights.map((h, i) => (
                     <div
                       key={h.label}
-                      className={`w-40 rounded-2xl border-2 border-ink p-4 text-[#16130f] shadow-[4px_4px_0_var(--color-ink)] ${COLORS[(i + 1) % COLORS.length]} ${
+                      className={`w-40 rounded-2xl border-2 border-ink p-4 text-accent-ink shadow-[4px_4px_0_var(--color-ink)] ${COLORS[(i + 1) % COLORS.length]} ${
                         i % 2 ? "rotate-2" : "-rotate-2"
                       }`}
                     >
@@ -453,7 +453,7 @@ export function Experience() {
                     className="flex gap-4 rounded-2xl border border-line p-5 leading-relaxed text-ink-2 transition-colors [animation:pop-in_0.5s_var(--ease-out-expo)_backwards] hover:border-ink hover:text-ink"
                     style={{ animationDelay: `${120 + i * 70}ms` }}
                   >
-                    <span className="font-mono text-xs text-accent">
+                    <span className="font-mono text-xs text-accent-text">
                       0{i + 1}
                     </span>
                     {b}

@@ -14,7 +14,7 @@ export function Footer() {
       <div className="shell grid gap-12 pb-12 pt-20 md:grid-cols-12 md:gap-8">
         <div className="md:col-span-5">
           <p className="display text-5xl md:text-6xl">
-            Rishabh Shah<span className="text-accent">.</span>
+            Rishabh Shah<span className="text-accent-text">.</span>
           </p>
           <p className="flourish mt-4 text-2xl text-ink-2">Thanks for scrolling all the way down.</p>
           <p className="mt-8 inline-flex items-center rounded-xl border border-line-2 bg-bg px-3.5 py-2 text-sm">
@@ -28,7 +28,7 @@ export function Footer() {
             {index.map((l, i) => (
               <li key={l.href}>
                 <a href={l.href} className="group inline-flex items-baseline gap-3 text-ink-2 transition-colors hover:text-ink">
-                  <span className="font-mono text-xs text-ink-3 transition-colors group-hover:text-accent">0{i + 1}</span>
+                  <span className="font-mono text-xs text-ink-3 transition-colors group-hover:text-accent-text">0{i + 1}</span>
                   {l.label}
                 </a>
               </li>
@@ -47,7 +47,7 @@ export function Footer() {
                   className="group inline-flex items-center gap-1.5 text-ink-2 transition-colors hover:text-ink"
                 >
                   {l.label}
-                  <span className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent">
+                  <span className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent-text">
                     ↗
                   </span>
                 </a>
@@ -59,7 +59,7 @@ export function Footer() {
         <div className="md:col-span-3">
           <p className="label">Colophon</p>
           <p className="mt-5 text-sm leading-relaxed text-ink-2">
-            Designed and built from scratch. Set in Bricolage Grotesque, Geist and Instrument Serif. Made
+            Designed and built from scratch. Set in Bricolage Grotesque, Geist and Caveat. Made
             with Next.js and Tailwind, every pixel on purpose.
           </p>
         </div>
@@ -67,7 +67,7 @@ export function Footer() {
 
       <div className="shell flex flex-wrap items-center justify-between gap-4 border-t border-line py-6 text-sm text-ink-3">
         <p>
-          © {new Date().getFullYear()} {bio.name} · Made with <span className="text-accent">♥</span>
+          © {new Date().getFullYear()} {bio.name} · Made with <span className="text-accent-text">♥</span>
         </p>
         <a
           href="#top"
