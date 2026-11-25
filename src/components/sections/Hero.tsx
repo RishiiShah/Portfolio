@@ -23,18 +23,18 @@ function Redline() {
 export function Hero() {
   const ms = education[0];
   return (
-    <section id="top" className="relative flex min-h-[100svh] flex-col overflow-hidden pt-16">
+    <section id="top" className="relative flex min-h-[100dvh] flex-col overflow-hidden pt-16">
       <HeroBackdrop />
 
       <div className="shell relative flex flex-1 flex-col justify-center gap-10 py-10 md:py-14">
         <div className="relative grid items-center gap-10 lg:grid-cols-[1fr_auto]">
           <div>
-            <p className="flourish text-[clamp(1.75rem,3.5vw,3rem)] text-ink-2">
+            <p className="flourish text-[clamp(1.75rem,3.5dvw,3rem)] text-ink-2">
               Hey there, I&apos;m
             </p>
             <h1 className="relative mt-12 w-fit">
               <Redline />
-              <span className="display block text-[clamp(4rem,min(15vw,26svh),15rem)]">
+              <span className="display block text-[clamp(4rem,min(15dvw,26dvh),15rem)]">
                 <SplitText text="Rishabh" />
                 <br />
                 <SplitText text="Shah" offset={7} />

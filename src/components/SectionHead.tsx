@@ -19,7 +19,7 @@ export function SectionHead({
         tone === "dark" ? "border-bg/15" : "border-line"
       }`}
     >
-      <h2 className="display text-[clamp(3rem,9vw,8rem)]">
+      <h2 className="display text-[clamp(3rem,9dvw,8rem)]">
         <span className="mr-4 align-top font-mono text-sm font-normal tracking-normal text-accent">{index}</span>
         {title}
         {flourish ? <span className="flourish text-accent"> {flourish}</span> : null}

@@ -79,7 +79,7 @@
   .shell {
     width: 100%;
     margin-inline: auto;
-    padding-inline: max(1.25rem, 4vw);
+    padding-inline: max(1.25rem, 4dvw);
     max-width: 112rem;
   }
 

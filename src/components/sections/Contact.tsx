@@ -12,7 +12,7 @@ export function Contact() {
       <div className="shell pb-28 pt-28 md:pb-40 md:pt-40">
         <Reveal>
           <p className="label">05 · Say hi</p>
-          <h2 className="display mt-8 text-[clamp(3.5rem,11vw,11rem)]">
+          <h2 className="display mt-8 text-[clamp(3.5rem,11dvw,11rem)]">
             Got a problem
             <br />
             worth <span className="flourish text-accent">solving?</span>
@@ -30,7 +30,7 @@ export function Contact() {
                   {...(l.href.startsWith("mailto:") ? {} : { target: "_blank", rel: "noopener noreferrer" })}
                   className="group flex items-center justify-between gap-6 py-8"
                 >
-                  <span className="font-display text-[clamp(2rem,5vw,4rem)] font-semibold tracking-tight transition-transform duration-500 ease-out-expo group-hover:translate-x-4 group-hover:text-accent">
+                  <span className="font-display text-[clamp(2rem,5dvw,4rem)] font-semibold tracking-tight transition-transform duration-500 ease-out-expo group-hover:translate-x-4 group-hover:text-accent">
                     {l.label}
                   </span>
                   <span className="flex items-center gap-6">

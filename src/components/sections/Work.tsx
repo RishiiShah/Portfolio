@@ -131,7 +131,7 @@ function Row({
           {String(index + 1).padStart(2, "0")}
         </span>
         <span>
-          <span className="block font-display text-[clamp(2rem,5vw,4.25rem)] font-semibold leading-none tracking-tight transition-transform duration-500 ease-out-expo group-hover:translate-x-3">
+          <span className="block font-display text-[clamp(2rem,5dvw,4.25rem)] font-semibold leading-none tracking-tight transition-transform duration-500 ease-out-expo group-hover:translate-x-3">
             {project.title.split(/:| & | via /)[0]}
           </span>
           {project.award ? (
