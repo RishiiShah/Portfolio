@@ -215,13 +215,6 @@
   .flow-line.is-hot {
     --flow: var(--color-accent);
   }
-  @media (min-width: 48rem) {
-    .flow-line {
-      background-image: repeating-linear-gradient(90deg, var(--flow) 0 4px, transparent 4px 8px);
-      background-size: 8px 2px;
-      animation-name: flow-x;
-    }
-  }
 
 
   .grow-x {
@@ -244,12 +237,6 @@
 }
 
 /* Scroll-linked parallax removed — it fought the main thread on every frame. */
-
-@keyframes flow-x {
-  to {
-    background-position: 8px 0;
-  }
-}
 
 @keyframes flow-y {
   to {
