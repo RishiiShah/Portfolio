@@ -27,7 +27,8 @@ export function Cursor() {
 
   useEffect(() => {
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
-    const sync = () => setEnabled(fine.matches);
+    // The cursor must sit in the top layer to stay above <dialog>; without the Popover API, keep the native cursor.
+    const sync = () => setEnabled(fine.matches && "showPopover" in HTMLElement.prototype);
     sync();
     fine.addEventListener("change", sync);
     return () => fine.removeEventListener("change", sync);
@@ -122,13 +123,40 @@ export function Cursor() {
     };
   }, [enabled]);
 
+  // Re-enter the top layer after any <dialog> opens so the cursor stays above it.
+  useEffect(() => {
+    const el = root.current;
+    if (!enabled || !el) return;
+    let dialogOpen = false;
+    const promote = () => {
+      try {
+        el.hidePopover();
+      } catch {}
+      el.showPopover();
+    };
+    promote();
+    const mo = new MutationObserver(() => {
+      const now = !!document.querySelector("dialog[open]");
+      if (now && !dialogOpen) promote();
+      dialogOpen = now;
+    });
+    mo.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["open"] });
+    return () => {
+      mo.disconnect();
+      try {
+        el.hidePopover();
+      } catch {}
+    };
+  }, [enabled]);
+
   if (!enabled) return null;
 
   return (
     <div
       ref={root}
       aria-hidden
-      className="pointer-events-none fixed inset-0 z-[70] opacity-0 transition-opacity duration-200"
+      popover="manual"
+      className="pointer-events-none fixed inset-0 z-[70] m-0 size-full max-h-none max-w-none overflow-visible border-0 bg-transparent p-0 opacity-0 transition-opacity duration-200"
     >
       <div ref={tag} className="absolute left-0 top-0 will-change-transform">
         <span

@@ -1,22 +1,12 @@
 "use client";
 
-import Image from "next/image";
 import { useState, type CSSProperties } from "react";
-import { pipelines, projects, type Project, type ProjectLink } from "@/data";
-import { Pipeline } from "@/components/Pipeline";
+import { projects, type Project } from "@/data";
+import { ProjectModal } from "@/components/ProjectModal";
 import { SectionHead } from "@/components/SectionHead";
 import { Reveal } from "@/components/Reveal";
-import { TechChip, TechIcon } from "@/components/TechIcon";
+import { TechIcon } from "@/components/TechIcon";
 import { techIcons } from "@/data/tech-icons";
-
-const LINK_LABEL: Record<ProjectLink["type"], string> = {
-  demo: "Live site",
-  video: "Watch demo",
-  source: "Source",
-  paper: "Paper",
-  blog: "Write-up",
-  package: "PyPI",
-};
 
 const caseStudies = projects.filter((p): p is Project & Required<Pick<Project, "caseStudy">> => !!p.caseStudy);
 const others = projects.filter((p) => !p.caseStudy);
@@ -47,68 +37,7 @@ function TechStack({ tech, className }: { tech: string[]; className: string }) {
   );
 }
 
-function DeepDive({ project }: { project: Project }) {
-  const tabs = (
-    [
-      ["How it works", project.architectureNotes],
-      ["Hard parts", project.challenges],
-      ["What I learned", project.lessons],
-    ] as [string, string[] | undefined][]
-  ).filter((t): t is [string, string[]] => !!t[1]?.length);
-  const [tab, setTab] = useState(0);
-  if (!tabs.length) return null;
-  const [, items] = tabs[Math.min(tab, tabs.length - 1)];
-
-  return (
-    <div className="mt-10 rounded-2xl border border-line p-6 md:p-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <p className="flourish text-2xl text-ink">Under the hood</p>
-        <div className="flex gap-1 rounded-xl bg-bg-3 p-1" role="group" aria-label="Project details">
-          {tabs.map(([label], i) => (
-            <button
-              key={label}
-              type="button"
-              aria-pressed={i === tab}
-              onClick={() => setTab(i)}
-              className={`rounded-lg px-3.5 py-3 text-sm transition-colors duration-200 md:py-1.5 ${
-                i === tab ? "bg-ink text-bg" : "text-ink-2 hover:text-ink"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </div>
-      {project.role ? <p className="mt-5 text-sm leading-relaxed text-ink-3">My role: {project.role}</p> : null}
-      <ul key={tab} className="mt-6 grid gap-3 md:grid-cols-3">
-        {items.map((item, i) => (
-          <li
-            key={item}
-            className="rounded-xl bg-bg-2 p-5 text-[0.95rem] leading-relaxed text-ink-2 [animation:pop-in_0.35s_var(--ease-out-expo)_backwards]"
-            style={{ animationDelay: `${i * 50}ms` }}
-          >
-            <span className="mb-2 block font-mono text-xs text-accent-text">0{i + 1}</span>
-            {item}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-function Row({
-  project,
-  index,
-  open,
-  onToggle,
-}: {
-  project: Project;
-  index: number;
-  open: boolean;
-  onToggle: () => void;
-}) {
-  const cs = project.caseStudy!;
-  const panelId = `case-${project.slug}`;
+function Row({ project, index, onOpen }: { project: Project; index: number; onOpen: () => void }) {
   const punch = project.metrics?.[0];
   return (
     <li
@@ -117,10 +46,9 @@ function Row({
     >
       <button
         type="button"
-        onClick={onToggle}
-        aria-expanded={open}
-        aria-controls={panelId}
-        data-cursor={open ? "close" : "read"}
+        onClick={onOpen}
+        aria-haspopup="dialog"
+        data-cursor="read"
         className="group grid w-full grid-cols-[3rem_1fr_auto] items-baseline gap-4 py-7 text-left md:grid-cols-[5rem_1fr_14rem_5rem_2rem] md:py-8"
       >
         <span className="font-mono text-sm text-ink-3 transition-colors group-hover:text-accent-text">
@@ -135,9 +63,7 @@ function Row({
               ✦ {project.award}
             </span>
           ) : null}
-          {open ? null : (
-            <span className="mt-4 block max-w-2xl text-base leading-snug text-ink-2 md:text-lg">{project.tagline}</span>
-          )}
+          <span className="mt-4 block max-w-2xl text-base leading-snug text-ink-2 md:text-lg">{project.tagline}</span>
           <TechStack tech={project.tech} className="mt-4 md:hidden" />
         </span>
         <span className="hidden md:block">
@@ -154,109 +80,11 @@ function Row({
         <span className="hidden font-mono text-sm text-ink-3 md:block">{project.year}</span>
         <span
           aria-hidden
-          className={`grid size-8 place-items-center rounded-full border border-line-2 text-lg transition-[transform,background-color,border-color,color] duration-300 ${
-            open ? "rotate-45 border-accent bg-accent text-accent-ink" : "group-hover:border-ink"
-          }`}
+          className="grid size-8 place-items-center rounded-full border border-line-2 text-lg transition-[transform,background-color,border-color,color] duration-300 group-hover:border-accent group-hover:bg-accent group-hover:text-accent-ink"
         >
-          +
+          ↗
         </span>
       </button>
-
-      <div
-        id={panelId}
-        className={`fold grid transition-[grid-template-rows] duration-[420ms] ease-out-expo ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
-      >
-        <div className="overflow-hidden" inert={!open}>
-          <div className="grid gap-10 pb-12 md:grid-cols-[5rem_1fr]">
-            <span />
-            <div>
-              <p className="max-w-3xl text-xl leading-snug text-ink-2">{project.tagline}</p>
-              {project.shot ? (
-                <figure className="mt-10 max-w-4xl overflow-hidden rounded-2xl border border-line-2 bg-bg-2 shadow-[6px_6px_0_var(--color-ink)]">
-                  <figcaption className="flex items-center gap-3 border-b border-line-2 px-4 py-2.5 font-mono text-xs text-ink-3">
-                    <span aria-hidden className="flex gap-1.5">
-                      <span className="size-2.5 rounded-full bg-line-2" />
-                      <span className="size-2.5 rounded-full bg-line-2" />
-                      <span className="size-2.5 rounded-full bg-line-2" />
-                    </span>
-                    {project.shot.label}
-                  </figcaption>
-                  <Image
-                    src={project.shot.src}
-                    width={project.shot.width}
-                    height={project.shot.height}
-                    alt=""
-                    sizes="(min-width: 1024px) 896px, 100vw"
-                    className="block h-auto w-full"
-                  />
-                </figure>
-              ) : null}
-              <div className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-3">
-                {(
-                  [
-                    ["The problem", cs.problem],
-                    ["What I built", cs.built],
-                    ["What came of it", cs.result],
-                  ] as const
-                ).map(([k, v], i) => (
-                  <div key={k} className={`p-6 md:p-8 ${i === 2 ? "bg-accent text-accent-ink" : "bg-bg-2"}`}>
-                    <p className={`label ${i === 2 ? "!text-accent-ink/90" : ""}`}>{k}</p>
-                    <p className="mt-4 text-lg leading-snug">{v}</p>
-                  </div>
-                ))}
-              </div>
-
-              {project.metrics?.length ? (
-                <dl
-                  className={`mt-8 grid grid-cols-2 gap-6 ${project.metrics.length > 4 ? "md:grid-cols-3 lg:grid-cols-6" : "md:grid-cols-4"}`}
-                >
-                  {project.metrics.map((m) => (
-                    <div key={m.label}>
-                      <dt className="label">{m.label}</dt>
-                      <dd className="mt-2 font-display text-2xl font-medium tracking-tight">{m.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              ) : null}
-
-              {pipelines[project.slug] ? (
-                <div className="mt-10">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <p className="flourish text-2xl text-ink">How the data flows</p>
-                    <p className="hidden text-sm text-ink-3 md:block">Hover a stage to pause it</p>
-                  </div>
-                  <div className="mt-5">
-                    <Pipeline stages={pipelines[project.slug]!} />
-                  </div>
-                </div>
-              ) : null}
-
-              <DeepDive project={project} />
-
-              <div className="mt-10 flex flex-wrap items-center justify-between gap-6">
-                <ul className="flex flex-wrap gap-2">
-                  {project.tech.map((t) => (
-                    <TechChip key={t} name={t} />
-                  ))}
-                </ul>
-                <div className="flex flex-wrap gap-3">
-                  {project.links?.map((l) => (
-                    <a
-                      key={l.url}
-                      href={l.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex h-10 items-center rounded-xl border border-line-2 px-4 text-sm transition-colors hover:border-accent hover:text-accent-text"
-                    >
-                      {LINK_LABEL[l.type]} ↗
-                    </a>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
     </li>
   );
 }
@@ -274,19 +102,6 @@ export function Work() {
   const setFilterAndReset = (label: (typeof FILTERS)[number]["label"]) => {
     setFilter(label);
     setOpen(null);
-  };
-
-  const toggle = (slug: string) => {
-    const next = openSlug === slug ? null : slug;
-    setOpen(next);
-    if (!next) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    requestAnimationFrame(() => {
-      document.getElementById(`case-${slug}`)?.scrollIntoView({
-        behavior: reduce ? "auto" : "smooth",
-        block: "nearest",
-      });
-    });
   };
 
   return (
@@ -324,7 +139,7 @@ export function Work() {
         </div>
         <ul key={filter}>
           {shown.map((p, i) => (
-            <Row key={p.slug} project={p} index={i} open={openSlug === p.slug} onToggle={() => toggle(p.slug)} />
+            <Row key={p.slug} project={p} index={i} onOpen={() => setOpen(p.slug)} />
           ))}
         </ul>
       </Reveal>
@@ -355,6 +170,7 @@ export function Work() {
           })}
         </ul>
       </Reveal>
+      {openSlug ? <ProjectModal projects={shown} slug={openSlug} onSelect={setOpen} onClose={() => setOpen(null)} /> : null}
     </section>
   );
 }
