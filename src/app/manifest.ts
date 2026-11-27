@@ -9,8 +9,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: sanitizeForMeta(bio.description),
     start_url: "/",
     display: "standalone",
-    background_color: "#f4ede0",
-    theme_color: "#f4ede0",
+    background_color: "#14213d",
+    theme_color: "#14213d",
     categories: ["portfolio", "technology", "education"],
     lang: "en-US",
     icons: [

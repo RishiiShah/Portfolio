@@ -1,16 +1,16 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg: #f4ede0;
-  --color-bg-2: #ebe2d1;
-  --color-bg-3: #e0d5c0;
-  --color-line: rgb(20 33 61 / 0.1);
-  --color-line-2: rgb(20 33 61 / 0.22);
-  --color-ink: #14213d;
-  --color-ink-2: #444e69;
-  --color-ink-3: #525c75;
+  --color-bg: #14213d;
+  --color-bg-2: #1b2a4a;
+  --color-bg-3: #25365c;
+  --color-line: rgb(244 237 224 / 0.1);
+  --color-line-2: rgb(244 237 224 / 0.22);
+  --color-ink: #f4ede0;
+  --color-ink-2: #bcc2d2;
+  --color-ink-3: #9aa3ba;
   --color-accent: #2fc4ae;
-  --color-accent-text: #0b6b5e;
+  --color-accent-text: #2fc4ae;
   --color-accent-ink: #14213d;
   --color-cobalt: #2a43a8;
   --color-sun: #f3d9a0;
@@ -24,17 +24,22 @@
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Dark: deep teal-black. Same hue family as the navy theme so teal and cream sit naturally on it. */
 [data-theme="dark"] {
-  --color-bg: #14213d;
-  --color-bg-2: #1b2a4a;
-  --color-bg-3: #25365c;
-  --color-line: rgb(244 237 224 / 0.1);
-  --color-line-2: rgb(244 237 224 / 0.22);
-  --color-ink: #f4ede0;
-  --color-ink-2: #bcc2d2;
-  --color-ink-3: #9aa3ba;
-  --color-accent-text: #2fc4ae;
-  color-scheme: dark;
+  --color-bg: #071316;
+  --color-bg-2: #0d1e22;
+  --color-bg-3: #142b30;
+  --color-line: rgb(233 228 214 / 0.1);
+  --color-line-2: rgb(233 228 214 / 0.22);
+  --color-ink: #e9e4d6;
+  --color-ink-2: #a9b9b4;
+  --color-ink-3: #8a9c98;
+  --color-accent: #35d0b8;
+  --color-accent-text: #35d0b8;
+  --color-accent-ink: #071316;
+  --color-cobalt: #3b57cc;
+  --color-sun: #f0d59c;
+  --color-mint: #9ee0d2;
 }
 
 ::view-transition-old(root),
@@ -47,7 +52,7 @@
   html {
     background: var(--color-bg);
     color: var(--color-ink);
-    color-scheme: light;
+    color-scheme: dark;
     transition: background-color 0.4s, color 0.4s;
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
@@ -150,10 +155,13 @@
   }
 
   .on-ink {
-    --color-accent-text: #2fc4ae;
-  }
-  [data-theme="dark"] .on-ink {
     --color-accent-text: #0b6b5e;
+  }
+  /* Dark theme: the inverse band becomes a raised teal panel instead of a cream block. */
+  [data-theme="dark"] .on-ink {
+    --color-ink: #0f2428;
+    --color-bg: #e9e4d6;
+    --color-accent-text: #35d0b8;
   }
 
   /* Static tile — no SVG feTurbulence (that filter tanks scroll FPS). */
@@ -229,12 +237,9 @@
     cursor: none !important;
   }
 
-  .tech-dark,
-  [data-theme="dark"] .tech-light {
+  /* Both themes have dark backgrounds, so always use the dark-background icon variants. */
+  .tech-light {
     display: none;
-  }
-  [data-theme="dark"] .tech-dark {
-    display: block;
   }
 }
 
@@ -358,4 +363,52 @@
 .hero-field {
   mask-image: linear-gradient(to bottom, #000 0%, #000 70%, transparent 100%);
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 70%, transparent 100%);
+}
+
+/* Project dialog: pop in, fade out on close, lock page scroll behind it. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+.project-dialog {
+  overscroll-behavior: contain;
+}
+.project-dialog[open] {
+  animation: dialog-in 0.4s var(--ease-out-expo);
+}
+.project-dialog[open]::backdrop {
+  animation: backdrop-in 0.3s ease-out;
+}
+.project-dialog[data-closing="true"] {
+  animation: dialog-out 0.2s ease-in forwards;
+}
+.project-dialog[data-closing="true"]::backdrop {
+  animation: backdrop-out 0.2s ease-in forwards;
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem) scale(0.97);
+  }
+}
+@keyframes dialog-out {
+  to {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.98);
+  }
+}
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes backdrop-out {
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .project-dialog[open],
+  .project-dialog[open]::backdrop {
+    animation: none;
+  }
 }
