@@ -89,11 +89,11 @@ export function Nav() {
   return (
     <header className="shell fixed inset-x-0 top-3 z-50">
       <div
-        className={`rounded-[1.75rem] border-2 border-ink backdrop-blur-xl transition-[background-color,box-shadow] duration-500 ${
+        className={`mx-auto w-full rounded-[1.75rem] border-2 border-ink backdrop-blur-xl transition-[background-color,box-shadow] duration-500 md:w-fit ${
           scrolled || open ? "bg-bg-2/90 shadow-[5px_5px_0_var(--color-ink)]" : "bg-bg/60 shadow-[3px_3px_0_var(--color-ink)]"
         }`}
       >
-        <nav className="flex h-14 items-center justify-between gap-4 px-2.5 md:pl-3" aria-label="Main">
+        <nav className="flex h-14 items-center justify-between gap-4 px-2.5 md:gap-10 md:pl-3 md:pr-2.5" aria-label="Main">
           <a href="#top" onClick={() => setOpen(false)} className="group flex items-center gap-3" aria-label={`${bio.name}, back to top`}>
             <span className="grid size-9 place-items-center rounded-full border-2 border-ink bg-sun font-display text-sm font-bold text-[#14213d] shadow-[2px_2px_0_var(--color-ink)] transition-transform duration-300 group-hover:-rotate-12">
               RS
