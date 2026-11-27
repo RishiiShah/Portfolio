@@ -50,80 +50,85 @@ function Story({ project, index, total, onOpen, setRef }: { project: Project; in
       id={`project-${project.slug}`}
       data-slug={project.slug}
       aria-label={name}
-      className="mb-8 rounded-3xl border-2 border-ink bg-bg-2 p-6 shadow-[6px_6px_0_var(--color-ink)] transition-[opacity,transform] duration-500 last:mb-0 md:sticky md:mb-[45dvh] md:p-9 md:last:mb-0 md:data-[state=back]:scale-[0.97] md:data-[state=back]:opacity-40 md:data-[state=gone]:pointer-events-none md:data-[state=gone]:opacity-0"
+      className="mb-8 rounded-3xl border-2 border-ink bg-bg-2 p-5 shadow-[6px_6px_0_var(--color-ink)] transition-[transform,filter] duration-500 last:mb-0 md:sticky md:mb-[45dvh] md:h-[min(calc(100dvh-8rem),37rem)] md:p-7 md:last:mb-0 md:data-[state=back]:scale-[0.97] md:data-[state=back]:brightness-[0.55] md:data-[state=gone]:pointer-events-none md:data-[state=gone]:invisible"
     >
-      <div className="relative">
-        <span aria-hidden className="pointer-events-none absolute -top-4 right-0 select-none font-display text-[clamp(5rem,14dvw,11rem)] font-semibold leading-none tracking-tighter text-ink/[0.07]">
-          {String(index + 1).padStart(2, "0")}
-        </span>
-        <p className="relative font-mono text-xs text-ink-3">
-          {project.year} · {project.tags.slice(0, 2).join(" / ")} · {index + 1} of {total}
-        </p>
-        <h3 className="relative mt-4 font-display text-[clamp(2.5rem,5.5dvw,5rem)] font-semibold leading-[1.02] tracking-tight">{name}</h3>
-      </div>
-      {project.award ? (
-        <span className="mt-4 inline-flex -rotate-1 items-center gap-2 rounded-lg border-2 border-ink bg-sun px-3 py-1 text-xs font-semibold text-accent-ink shadow-[3px_3px_0_var(--color-ink)]">✦ {project.award}</span>
-      ) : null}
-      <p className="mt-4 max-w-2xl text-lg leading-snug text-ink-2 md:text-xl">{project.tagline}</p>
-
-      {project.shot ? (
-        <figure className="mt-8 -rotate-[0.6deg] overflow-hidden rounded-2xl border-2 border-ink bg-bg shadow-[6px_6px_0_var(--color-ink)] transition-transform duration-300 hover:rotate-0">
-          <Image
-            src={project.shot.src}
-            width={project.shot.width}
-            height={project.shot.height}
-            alt={project.shot.label}
-            sizes="(min-width: 768px) 70vw, 100vw"
-            className="block h-auto w-full"
-          />
-        </figure>
-      ) : null}
-
-      {metrics.length ? (
-        <dl className="mt-8 flex flex-wrap gap-4">
-          {metrics.map((m, mi) => (
-            <div
-              key={m.label}
-              className={`min-w-[9.5rem] rounded-2xl border-2 border-ink p-4 text-accent-ink shadow-[4px_4px_0_var(--color-ink)] ${TINTS[mi % 3]} ${mi % 2 ? "rotate-2" : "-rotate-2"}`}
-            >
-              <dd className="font-display text-3xl font-semibold leading-none tracking-tight">{m.value}</dd>
-              <dt className="mt-2 max-w-[13rem] text-xs leading-snug opacity-80">{m.label}</dt>
-            </div>
-          ))}
-        </dl>
-      ) : null}
-
-      {cs ? (
-        <dl className="mt-10 grid gap-x-8 gap-y-6 leading-relaxed lg:grid-cols-3">
-          {(
-            [
-              ["The problem", cs.problem],
-              ["What I built", cs.built],
-              ["What came of it", cs.result],
-            ] as const
-          ).map(([k, v], i) => (
-            <div key={k} className={i === 2 ? "-rotate-[0.8deg] rounded-2xl border-2 border-ink bg-bg-2 p-4 shadow-[4px_4px_0_var(--color-ink)]" : "p-1"}>
-              <dt className="flourish text-2xl leading-none text-accent-text">{k}</dt>
-              <dd className={`mt-2 text-sm ${i === 2 ? "text-ink" : "text-ink-2"}`}>{v}</dd>
-            </div>
-          ))}
-        </dl>
-      ) : null}
-
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
-        <TechStack tech={project.tech} className="" />
-        <button
-          type="button"
-          onClick={onOpen}
-          aria-haspopup="dialog"
-          data-cursor="read"
-          className="group inline-flex h-11 items-center gap-2 rounded-xl border-2 border-ink bg-accent px-5 font-display text-sm font-semibold text-accent-ink shadow-[3px_3px_0_var(--color-ink)] transition-[transform,box-shadow] duration-150 hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_var(--color-ink)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
-        >
-          Deep dive: data flow, hard parts
-          <span aria-hidden className="transition-transform duration-200 group-hover:translate-x-0.5">
-            →
+      <div className="grid gap-6 md:h-full md:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] md:gap-8">
+        <div className="relative flex min-h-0 min-w-0 flex-col">
+          <span aria-hidden className="pointer-events-none absolute -top-3 right-0 select-none font-display text-7xl font-semibold leading-none tracking-tighter text-ink/[0.07] md:text-8xl">
+            {String(index + 1).padStart(2, "0")}
           </span>
-        </button>
+          <p className="relative font-mono text-xs text-ink-3">
+            {project.year} · {project.tags.slice(0, 2).join(" / ")} · {index + 1} of {total}
+          </p>
+          <h3 className="relative mt-2 font-display text-[clamp(2rem,3.6dvw,3.25rem)] font-semibold leading-[1.02] tracking-tight">{name}</h3>
+          {project.award ? (
+            <span className="mt-3 inline-flex w-fit -rotate-1 items-center gap-2 rounded-lg border-2 border-ink bg-sun px-2.5 py-0.5 text-xs font-semibold text-accent-ink shadow-[2px_2px_0_var(--color-ink)]">
+              ✦ {project.award}
+            </span>
+          ) : null}
+          <p className="mt-3 line-clamp-3 text-base leading-snug text-ink-2">{project.tagline}</p>
+
+          {cs ? (
+            <dl className="mt-4 space-y-3 leading-relaxed">
+              {(
+                [
+                  ["The problem", cs.problem],
+                  ["What I built", cs.built],
+                  ["What came of it", cs.result],
+                ] as const
+              ).map(([k, v], i) => (
+                <div key={k} className={i === 2 ? "-rotate-[0.6deg] rounded-xl border-2 border-ink bg-bg p-3 shadow-[3px_3px_0_var(--color-ink)]" : ""}>
+                  <dt className="flourish text-lg leading-none text-accent-text">{k}</dt>
+                  <dd className={`mt-1 line-clamp-3 text-sm ${i === 2 ? "text-ink" : "text-ink-2"}`}>{v}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
+
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 md:mt-auto md:pt-4">
+            <TechStack tech={project.tech} className="" />
+            <button
+              type="button"
+              onClick={onOpen}
+              aria-haspopup="dialog"
+              data-cursor="read"
+              className="group inline-flex h-10 items-center gap-2 rounded-xl border-2 border-ink bg-accent px-4 font-display text-sm font-semibold text-accent-ink shadow-[3px_3px_0_var(--color-ink)] transition-[transform,box-shadow] duration-150 hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_var(--color-ink)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+            >
+              Deep dive
+              <span aria-hidden className="transition-transform duration-200 group-hover:translate-x-0.5">
+                →
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div className="flex min-h-0 min-w-0 flex-col justify-center gap-4">
+          {project.shot ? (
+            <figure className="-rotate-[0.6deg] overflow-hidden rounded-2xl border-2 border-ink bg-bg shadow-[5px_5px_0_var(--color-ink)] transition-transform duration-300 hover:rotate-0">
+              <Image
+                src={project.shot.src}
+                width={project.shot.width}
+                height={project.shot.height}
+                alt={project.shot.label}
+                sizes="(min-width: 768px) 36vw, 100vw"
+                className="block h-auto w-full md:max-h-[21rem] md:object-cover md:object-top"
+              />
+            </figure>
+          ) : null}
+          {metrics.length ? (
+            <dl className={`grid gap-3 ${project.shot ? "grid-cols-3" : "grid-cols-2 md:flex-1 md:content-center"}`}>
+              {metrics.map((m, mi) => (
+                <div
+                  key={m.label}
+                  className={`min-w-0 rounded-2xl border-2 border-ink p-3 text-accent-ink shadow-[3px_3px_0_var(--color-ink)] ${TINTS[mi % 3]} ${mi % 2 ? "rotate-2" : "-rotate-2"}`}
+                >
+                  <dd className={`font-display font-semibold leading-none tracking-tight ${m.value.length > 9 ? "text-sm lg:text-base" : "text-xl md:text-2xl"}`}>{m.value}</dd>
+                  <dt className="mt-1.5 text-[0.7rem] leading-snug opacity-80">{m.label}</dt>
+                </div>
+              ))}
+            </dl>
+          ) : null}
+        </div>
       </div>
     </article>
   );
@@ -166,7 +171,7 @@ export function Work() {
       els.forEach((el, i) => {
         const next = els[i + 1];
         if (i >= front) delete el.dataset.state;
-        else el.dataset.state = next && next.getBoundingClientRect().top <= parseFloat(el.style.top) + 8 ? "gone" : "back";
+        else el.dataset.state = next && next.getBoundingClientRect().top <= parseFloat(el.style.top) + 24 ? "gone" : "back";
       });
       const slug = els[front]?.dataset.slug ?? null;
       setCurrent((c) => (c === slug ? c : slug));
