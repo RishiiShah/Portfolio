@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Pinned project stack needs room: wide and tall enough. Shorter windows get plain cards. */
+@custom-variant stack (@media (min-width: 768px) and (min-height: 700px));
+
 @theme {
   --color-bg: #14213d;
   --color-bg-2: #1b2a4a;
@@ -414,5 +417,29 @@ html:has(dialog[open]) {
   .scribble {
     animation: none;
     stroke-dashoffset: 0;
+  }
+}
+
+/* Stacked project cards (md+): pinned under the nav, receding as the next one covers them. --p is set from scroll. */
+@media (min-width: 768px) and (min-height: 700px) {
+  .stack-card {
+    position: sticky;
+    top: 10rem;
+    transform-origin: 50% 0;
+    transform: scale(calc(1 - 0.04 * var(--p, 0)));
+    will-change: transform;
+  }
+  .stack-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: #000;
+    opacity: calc(var(--p, 0) * 0.55);
+    pointer-events: none;
+  }
+  .stack-card[data-gone] {
+    visibility: hidden;
+    pointer-events: none;
   }
 }

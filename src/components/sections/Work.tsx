@@ -1,13 +1,16 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { projects, type Project } from "@/data";
 import { ProjectModal } from "@/components/ProjectModal";
 import { SectionHead } from "@/components/SectionHead";
 import { Reveal } from "@/components/Reveal";
 import { TechIcon } from "@/components/TechIcon";
 import { techIcons } from "@/data/tech-icons";
+
+/** Where stacked cards pin: below the nav and the pinned filter row (10rem). Keep in sync with .stack-card in globals.css. */
+const PIN = 160;
 
 const caseStudies = projects.filter((p): p is Project & Required<Pick<Project, "caseStudy">> => !!p.caseStudy);
 const others = projects.filter((p) => !p.caseStudy);
@@ -25,12 +28,12 @@ const TINTS = ["bg-sun", "bg-accent", "bg-mint", "bg-cobalt"] as const;
 function TechStack({ tech, className }: { tech: string[]; className: string }) {
   const iconed = tech.filter((t) => techIcons[t]).slice(0, 6);
   return (
-    <span aria-hidden className={`flex ${className}`}>
+    <span aria-hidden className={`flex gap-1.5 ${className}`}>
       {iconed.map((t, i) => (
         <span
           key={t}
           title={t}
-          className="-ml-2 grid size-9 place-items-center rounded-full border border-line-2 bg-bg-2 transition-[margin,transform] duration-300 ease-out first:ml-0 group-hover:ml-1 group-hover:first:ml-0 group-hover:-translate-y-0.5 motion-reduce:transition-none"
+          className="grid size-9 place-items-center rounded-full border border-line-2 bg-bg-2"
           style={{ zIndex: iconed.length - i } as CSSProperties}
         >
           <TechIcon name={t} size={18} square />
@@ -50,9 +53,9 @@ function Story({ project, index, total, onOpen, setRef }: { project: Project; in
       id={`project-${project.slug}`}
       data-slug={project.slug}
       aria-label={name}
-      className="mb-8 rounded-3xl border-2 border-ink bg-bg-2 p-5 shadow-[6px_6px_0_var(--color-ink)] transition-[transform,filter] duration-500 last:mb-0 md:sticky md:mb-[45dvh] md:h-[min(calc(100dvh-8rem),37rem)] md:p-7 md:last:mb-0 md:data-[state=back]:scale-[0.97] md:data-[state=back]:brightness-[0.55] md:data-[state=gone]:pointer-events-none md:data-[state=gone]:invisible"
+      className="stack-card mb-8 rounded-3xl border-2 border-ink bg-bg-2 p-5 shadow-[6px_6px_0_var(--color-ink)] md:mb-8 md:p-7 stack:mb-[45dvh] stack:h-[min(calc(100dvh-12rem),37rem)] [@media(max-height:800px)]:stack:p-5 stack:last:mb-16"
     >
-      <div className="grid gap-6 md:h-full md:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] md:gap-8">
+      <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] md:gap-8 stack:h-full">
         <div className="relative flex min-h-0 min-w-0 flex-col">
           <span aria-hidden className="pointer-events-none absolute -top-3 right-0 select-none font-display text-7xl font-semibold leading-none tracking-tighter text-ink/[0.07] md:text-8xl">
             {String(index + 1).padStart(2, "0")}
@@ -66,10 +69,10 @@ function Story({ project, index, total, onOpen, setRef }: { project: Project; in
               ✦ {project.award}
             </span>
           ) : null}
-          <p className="mt-3 line-clamp-3 text-base leading-snug text-ink-2">{project.tagline}</p>
+          <p className="mt-3 line-clamp-3 shrink-0 text-base leading-snug text-ink-2 [@media(max-height:800px)]:line-clamp-2">{project.tagline}</p>
 
           {cs ? (
-            <dl className="mt-4 space-y-3 leading-relaxed">
+            <dl className="mt-4 shrink-0 space-y-3 leading-relaxed [@media(max-height:800px)]:mt-3 [@media(max-height:800px)]:space-y-2">
               {(
                 [
                   ["The problem", cs.problem],
@@ -79,13 +82,13 @@ function Story({ project, index, total, onOpen, setRef }: { project: Project; in
               ).map(([k, v], i) => (
                 <div key={k} className={i === 2 ? "-rotate-[0.6deg] rounded-xl border-2 border-ink bg-bg p-3 shadow-[3px_3px_0_var(--color-ink)]" : ""}>
                   <dt className="flourish text-lg leading-none text-accent-text">{k}</dt>
-                  <dd className={`mt-1 line-clamp-3 text-sm ${i === 2 ? "text-ink" : "text-ink-2"}`}>{v}</dd>
+                  <dd className={`mt-1 line-clamp-3 text-sm [@media(max-height:800px)]:line-clamp-2 ${i === 2 ? "text-ink" : "text-ink-2"}`}>{v}</dd>
                 </div>
               ))}
             </dl>
           ) : null}
 
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 md:mt-auto md:pt-4">
+          <div className="mt-5 flex shrink-0 flex-wrap items-center justify-between gap-3 md:mt-auto md:pt-3">
             <TechStack tech={project.tech} className="" />
             <button
               type="button"
@@ -139,52 +142,76 @@ export function Work() {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]["label"]>("Everything");
 
   const active = FILTERS.find((f) => f.label === filter)!;
-  const shown = caseStudies.filter(
-    (p) => active.tags.length === 0 || p.tags.some((t) => (active.tags as readonly string[]).includes(t)),
+  const shown = useMemo(
+    () => caseStudies.filter((p) => active.tags.length === 0 || p.tags.some((t) => (active.tags as readonly string[]).includes(t))),
+    [active],
   );
   const openSlug = open && shown.some((p) => p.slug === open) ? open : null;
   const [current, setCurrent] = useState<string | null>(null);
   const refs = useRef<Record<string, HTMLElement | null>>({});
   const activeSlug = shown.some((p) => p.slug === current) ? current : shown[0]?.slug;
 
-  // Stacked cards (md+): each pins under the nav; the next slides over it and the one behind recedes.
+  // Stacked cards (md+): scroll position drives a 0..1 "covered" value per card (a CSS variable), so the
+  // per-frame work is arithmetic on cached positions, and the visual change is transform and opacity only.
   useEffect(() => {
-    const wide = window.matchMedia("(min-width: 768px)");
+    const wide = window.matchMedia("(min-width: 768px) and (min-height: 700px)");
+    const els = shown.map((p) => refs.current[p.slug]).filter((el): el is HTMLElement => !!el);
+    let tops: number[] = [];
+    let hs: number[] = [];
     let raf = 0;
-    const update = () => {
-      raf = 0;
-      const els = shown.map((p) => refs.current[p.slug]).filter((el): el is HTMLElement => !!el);
-      if (!wide.matches) {
-        els.forEach((el) => {
-          el.style.top = "";
-          delete el.dataset.state;
-        });
-        return;
+    const last = new Map<HTMLElement, string>();
+
+    const measure = () => {
+      tops = [];
+      hs = [];
+      if (!wide.matches || !els.length) return;
+      let y = els[0].parentElement!.getBoundingClientRect().top + window.scrollY;
+      for (const el of els) {
+        tops.push(y);
+        hs.push(el.offsetHeight);
+        y += el.offsetHeight + parseFloat(getComputedStyle(el).marginBottom);
       }
+    };
+    const apply = () => {
+      raf = 0;
+      const sy = window.scrollY;
       const vh = window.innerHeight;
       let front = 0;
       els.forEach((el, i) => {
-        // A card taller than the viewport pins by its bottom edge so the next card can still slide over it.
-        el.style.top = `${Math.min(96, vh - el.offsetHeight - 16)}px`;
-        if (el.getBoundingClientRect().top <= vh * 0.45) front = i;
-      });
-      els.forEach((el, i) => {
-        const next = els[i + 1];
-        if (i >= front) delete el.dataset.state;
-        else el.dataset.state = next && next.getBoundingClientRect().top <= parseFloat(el.style.top) + 24 ? "gone" : "back";
+        let p = 0;
+        if (tops.length) {
+          if (tops[i] - sy <= vh * 0.45) front = i;
+          const span = hs[i] * 0.9;
+          if (tops[i + 1] !== undefined) p = Math.min(1, Math.max(0, (sy + PIN + span - tops[i + 1]) / span));
+        }
+        const v = p.toFixed(3);
+        if (last.get(el) !== v) {
+          last.set(el, v);
+          el.style.setProperty("--p", v);
+          if (p >= 1) el.dataset.gone = "";
+          else delete el.dataset.gone;
+        }
       });
       const slug = els[front]?.dataset.slug ?? null;
       setCurrent((c) => (c === slug ? c : slug));
     };
     const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
+      if (!raf) raf = requestAnimationFrame(apply);
     };
-    update();
+    const refresh = () => {
+      measure();
+      apply();
+    };
+
+    refresh();
+    const ro = new ResizeObserver(refresh);
+    if (els[0]) ro.observe(els[0].parentElement!);
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    window.addEventListener("resize", refresh);
     return () => {
+      ro.disconnect();
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("resize", refresh);
       cancelAnimationFrame(raf);
     };
   }, [shown]);
@@ -195,7 +222,7 @@ export function Work() {
     if (idx < 0 || !first) return;
     setCurrent(slug);
     const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!window.matchMedia("(min-width: 768px)").matches) {
+    if (!window.matchMedia("(min-width: 768px) and (min-height: 700px)").matches) {
       refs.current[slug]?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
       return;
     }
@@ -206,7 +233,7 @@ export function Work() {
       const el = refs.current[shown[j].slug]!;
       y += el.offsetHeight + parseFloat(getComputedStyle(el).marginBottom);
     }
-    window.scrollTo({ top: y - 96, behavior: smooth ? "smooth" : "auto" });
+    window.scrollTo({ top: y - PIN, behavior: smooth ? "smooth" : "auto" });
   };
 
   const setFilterAndReset = (label: (typeof FILTERS)[number]["label"]) => {
@@ -223,7 +250,7 @@ export function Work() {
         note="Problems I couldn't leave alone, including two hackathon wins. Click any one for the story."
       />
       <Reveal>
-        <div className="mb-8 flex flex-wrap items-center gap-2" role="group" aria-label="Filter projects">
+        <div className="mb-8 flex flex-wrap items-center gap-2 stack:sticky stack:top-[5.5rem] stack:z-30 stack:-mx-3 stack:mb-4 stack:bg-bg stack:px-3 stack:py-3" role="group" aria-label="Filter projects">
           {FILTERS.map((f) => {
             const count = caseStudies.filter(
               (p) => f.tags.length === 0 || p.tags.some((t) => (f.tags as readonly string[]).includes(t)),
@@ -248,7 +275,7 @@ export function Work() {
           })}
         </div>
         <div key={filter} className="grid gap-10 md:grid-cols-12 md:gap-12">
-          <nav aria-label="Projects" className="hidden md:sticky md:top-24 md:col-span-3 md:block md:self-start">
+          <nav aria-label="Projects" className="hidden stack:sticky stack:top-40 md:col-span-3 md:block md:self-start">
             <ol className="space-y-1">
               {shown.map((p, i) => {
                 const on = p.slug === activeSlug;
