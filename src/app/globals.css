@@ -354,32 +354,8 @@
   }
 }
 
-/* Hero field: cursor glow + dots. Fade before the section edge so nothing hard-clips. */
+/* Hero field: dithered wave canvas. Fade before the section edge so nothing hard-clips. */
 .hero-field {
-  --mx: -999px;
-  --my: -999px;
   mask-image: linear-gradient(to bottom, #000 0%, #000 70%, transparent 100%);
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 70%, transparent 100%);
-}
-.hero-dots {
-  background-image: radial-gradient(circle, var(--color-ink-3) 1px, transparent 1.5px);
-  background-size: 26px 26px;
-  background-position: center;
-  opacity: 0.32;
-  mask-image: radial-gradient(ellipse 80% 70% at 60% 40%, #000 25%, transparent 75%);
-  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 60% 40%, #000 25%, transparent 75%);
-}
-.hero-dots-lit {
-  background: radial-gradient(180px circle at var(--mx) var(--my), rgb(47 196 174 / 0.22), transparent 70%);
-  opacity: 0;
-  transition: opacity 0.35s ease;
-}
-.hero-field[data-lit="true"] .hero-dots-lit {
-  opacity: 1;
-}
-[data-theme="dark"] .hero-dots {
-  opacity: 0.4;
-}
-[data-theme="dark"] .hero-dots-lit {
-  background: radial-gradient(180px circle at var(--mx) var(--my), rgb(47 196 174 / 0.28), transparent 70%);
 }

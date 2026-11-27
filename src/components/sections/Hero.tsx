@@ -1,4 +1,4 @@
-import { education } from "@/data";
+import { bio, education } from "@/data";
 import { HeroBackdrop } from "@/components/HeroBackdrop";
 import { SplitText } from "@/components/SplitText";
 import { Sticker } from "@/components/Sticker";
@@ -24,6 +24,9 @@ export function Hero() {
                 <SplitText text="Shah" offset={7} />
               </span>
             </h1>
+            <p className="intro-up mt-6 font-display text-[clamp(1.25rem,2.4dvw,2.25rem)] font-medium tracking-tight text-ink-2 [--d:0.6s]">
+              {bio.title}
+            </p>
           </div>
 
           <div
@@ -73,6 +76,27 @@ export function Hero() {
               <span aria-hidden className="transition-transform duration-200 group-hover:translate-x-0.5">→</span>
             </a>
           </div>
+        </div>
+
+        <div className="intro-up flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-line pt-5 text-sm [--d:1.2s]">
+          <p className="label !text-ink-3">{bio.location}</p>
+          <ul className="flex items-center gap-6">
+            {[
+              { label: "GitHub", href: bio.github },
+              { label: "LinkedIn", href: bio.linkedin },
+              { label: "Email", href: `mailto:${bio.email}` },
+            ].map((l) => (
+              <li key={l.label}>
+                <a
+                  href={l.href}
+                  {...(l.href.startsWith("mailto:") ? {} : { target: "_blank", rel: "noopener noreferrer" })}
+                  className="inline-flex items-center gap-1 text-ink-2 transition-colors hover:text-accent-text"
+                >
+                  {l.label} <span aria-hidden>↗</span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>
