@@ -9,12 +9,12 @@
   --color-ink: #14213d;
   --color-ink-2: #444e69;
   --color-ink-3: #525c75;
-  --color-accent: #e3b65c;
-  --color-accent-text: #7d5a10;
+  --color-accent: #2fc4ae;
+  --color-accent-text: #0b6b5e;
   --color-accent-ink: #14213d;
-  --color-cobalt: #4f6bed;
+  --color-cobalt: #2a43a8;
   --color-sun: #f3d9a0;
-  --color-mint: #9fd3c7;
+  --color-mint: #a8e6da;
 
   --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-hand), "Bradley Hand", cursive;
@@ -33,7 +33,7 @@
   --color-ink: #f4ede0;
   --color-ink-2: #bcc2d2;
   --color-ink-3: #9aa3ba;
-  --color-accent-text: #e3b65c;
+  --color-accent-text: #2fc4ae;
   color-scheme: dark;
 }
 
@@ -150,10 +150,10 @@
   }
 
   .on-ink {
-    --color-accent-text: #e3b65c;
+    --color-accent-text: #2fc4ae;
   }
   [data-theme="dark"] .on-ink {
-    --color-accent-text: #7d5a10;
+    --color-accent-text: #0b6b5e;
   }
 
   /* Static tile — no SVG feTurbulence (that filter tanks scroll FPS). */
@@ -354,44 +354,6 @@
   }
 }
 
-/* Page-wide ambient gradient: tiles down the full page height, scrolls with content. */
-body {
-  position: relative;
-}
-body::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image:
-    radial-gradient(40% 22% at 95% 12%, rgb(79 107 237 / 0.14), transparent 70%),
-    radial-gradient(45% 24% at 3% 62%, rgb(227 182 92 / 0.15), transparent 70%);
-  background-size: 100% 1700px;
-  background-repeat: repeat-y;
-}
-[data-theme="dark"] body::before {
-  background-image:
-    radial-gradient(40% 22% at 95% 12%, rgb(79 107 237 / 0.34), transparent 70%),
-    radial-gradient(45% 24% at 3% 62%, rgb(227 182 92 / 0.24), transparent 70%);
-}
-
-/* Hero gradient: coral bloom over navy/cream. */
-.hero-gradient {
-  background:
-    radial-gradient(60% 55% at 78% 62%, rgb(227 182 92 / 0.42), transparent 70%),
-    radial-gradient(55% 60% at 12% 8%, rgb(59 90 157 / 0.22), transparent 70%),
-    radial-gradient(45% 45% at 50% 100%, rgb(227 182 92 / 0.18), transparent 70%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 75%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 75%, transparent 100%);
-}
-[data-theme="dark"] .hero-gradient {
-  background:
-    radial-gradient(60% 55% at 78% 62%, rgb(227 182 92 / 0.55), transparent 70%),
-    radial-gradient(55% 60% at 12% 8%, rgb(74 108 190 / 0.45), transparent 70%),
-    radial-gradient(45% 45% at 50% 100%, rgb(227 182 92 / 0.25), transparent 70%);
-}
-
 /* Hero field: cursor glow + dots. Fade before the section edge so nothing hard-clips. */
 .hero-field {
   --mx: -999px;
@@ -408,7 +370,7 @@ body::before {
   -webkit-mask-image: radial-gradient(ellipse 80% 70% at 60% 40%, #000 25%, transparent 75%);
 }
 .hero-dots-lit {
-  background: radial-gradient(180px circle at var(--mx) var(--my), rgb(227 182 92 / 0.22), transparent 70%);
+  background: radial-gradient(180px circle at var(--mx) var(--my), rgb(47 196 174 / 0.22), transparent 70%);
   opacity: 0;
   transition: opacity 0.35s ease;
 }
@@ -419,5 +381,5 @@ body::before {
   opacity: 0.4;
 }
 [data-theme="dark"] .hero-dots-lit {
-  background: radial-gradient(180px circle at var(--mx) var(--my), rgb(227 182 92 / 0.28), transparent 70%);
+  background: radial-gradient(180px circle at var(--mx) var(--my), rgb(47 196 174 / 0.28), transparent 70%);
 }
