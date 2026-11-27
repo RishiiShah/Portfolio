@@ -40,7 +40,7 @@ function TechStack({ tech, className }: { tech: string[]; className: string }) {
   );
 }
 
-function Story({ project, index, total, on, onOpen, setRef }: { project: Project; index: number; total: number; on: boolean; onOpen: () => void; setRef: (el: HTMLElement | null) => void }) {
+function Story({ project, index, total, onOpen, setRef }: { project: Project; index: number; total: number; onOpen: () => void; setRef: (el: HTMLElement | null) => void }) {
   const cs = project.caseStudy;
   const metrics = (project.metrics ?? []).slice(0, 3);
   const name = project.title.split(/:| & | via /)[0];
@@ -50,7 +50,7 @@ function Story({ project, index, total, on, onOpen, setRef }: { project: Project
       id={`project-${project.slug}`}
       data-slug={project.slug}
       aria-label={name}
-      className={`scroll-mt-28 border-t-2 border-ink pt-6 transition-opacity duration-500 md:pt-8 ${on ? "" : "md:opacity-50"}`}
+      className="mb-8 rounded-3xl border-2 border-ink bg-bg-2 p-6 shadow-[6px_6px_0_var(--color-ink)] transition-[opacity,transform] duration-500 last:mb-0 md:sticky md:mb-[45dvh] md:p-9 md:last:mb-0 md:data-[state=back]:scale-[0.97] md:data-[state=back]:opacity-40 md:data-[state=gone]:pointer-events-none md:data-[state=gone]:opacity-0"
     >
       <div className="relative">
         <span aria-hidden className="pointer-events-none absolute -top-4 right-0 select-none font-display text-[clamp(5rem,14dvw,11rem)] font-semibold leading-none tracking-tighter text-ink/[0.07]">
@@ -142,24 +142,66 @@ export function Work() {
   const refs = useRef<Record<string, HTMLElement | null>>({});
   const activeSlug = shown.some((p) => p.slug === current) ? current : shown[0]?.slug;
 
-  // Scroll-spy: the project crossing the upper-middle of the viewport is the current one.
+  // Stacked cards (md+): each pins under the nav; the next slides over it and the one behind recedes.
   useEffect(() => {
-    const io = new IntersectionObserver(
-      (list) => {
-        for (const e of list) if (e.isIntersecting) setCurrent((e.target as HTMLElement).dataset.slug ?? null);
-      },
-      { rootMargin: "-30% 0px -60% 0px" },
-    );
-    Object.values(refs.current).forEach((el) => el && io.observe(el));
-    return () => io.disconnect();
-  }, [filter]);
+    const wide = window.matchMedia("(min-width: 768px)");
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const els = shown.map((p) => refs.current[p.slug]).filter((el): el is HTMLElement => !!el);
+      if (!wide.matches) {
+        els.forEach((el) => {
+          el.style.top = "";
+          delete el.dataset.state;
+        });
+        return;
+      }
+      const vh = window.innerHeight;
+      let front = 0;
+      els.forEach((el, i) => {
+        // A card taller than the viewport pins by its bottom edge so the next card can still slide over it.
+        el.style.top = `${Math.min(96, vh - el.offsetHeight - 16)}px`;
+        if (el.getBoundingClientRect().top <= vh * 0.45) front = i;
+      });
+      els.forEach((el, i) => {
+        const next = els[i + 1];
+        if (i >= front) delete el.dataset.state;
+        else el.dataset.state = next && next.getBoundingClientRect().top <= parseFloat(el.style.top) + 8 ? "gone" : "back";
+      });
+      const slug = els[front]?.dataset.slug ?? null;
+      setCurrent((c) => (c === slug ? c : slug));
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, [shown]);
 
   const goTo = (slug: string) => {
+    const idx = shown.findIndex((p) => p.slug === slug);
+    const first = refs.current[shown[0].slug];
+    if (idx < 0 || !first) return;
     setCurrent(slug);
-    refs.current[slug]?.scrollIntoView({
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-      block: "start",
-    });
+    const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!window.matchMedia("(min-width: 768px)").matches) {
+      refs.current[slug]?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
+      return;
+    }
+    // Cards are sticky, so their live rect is not their flow position: sum the heights above instead.
+    const colTop = first.parentElement!.getBoundingClientRect().top + window.scrollY;
+    let y = colTop;
+    for (let j = 0; j < idx; j++) {
+      const el = refs.current[shown[j].slug]!;
+      y += el.offsetHeight + parseFloat(getComputedStyle(el).marginBottom);
+    }
+    window.scrollTo({ top: y - 96, behavior: smooth ? "smooth" : "auto" });
   };
 
   const setFilterAndReset = (label: (typeof FILTERS)[number]["label"]) => {
@@ -225,14 +267,13 @@ export function Work() {
               })}
             </ol>
           </nav>
-          <div className="min-w-0 space-y-20 md:col-span-9 md:space-y-28">
+          <div className="min-w-0 md:col-span-9">
             {shown.map((p, i) => (
               <Story
                 key={p.slug}
                 project={p}
                 index={i}
                 total={shown.length}
-                on={p.slug === activeSlug}
                 onOpen={() => setOpen(p.slug)}
                 setRef={(el) => {
                   refs.current[p.slug] = el;
