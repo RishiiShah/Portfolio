@@ -21,10 +21,15 @@ export function Hero() {
               <span className="display block text-[clamp(3rem,min(11dvw,16dvh),9rem)]">
                 <SplitText text="Rishabh" />
                 <br />
-                <SplitText text="Shah" offset={7} />
+                <span className="relative inline-block">
+                  <SplitText text="Shah" offset={7} />
+                  <svg aria-hidden viewBox="0 0 300 24" preserveAspectRatio="none" className="pointer-events-none absolute -bottom-[0.08em] left-0 h-[0.16em] w-full overflow-visible text-accent">
+                    <path className="scribble" pathLength={1} d="M3 16 C 50 4, 90 22, 140 11 S 230 6, 297 13" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" />
+                  </svg>
+                </span>
               </span>
             </h1>
-            <p className="intro-up mt-4 font-display text-[clamp(1.15rem,min(2.2dvw,3.6dvh),2rem)] font-medium tracking-tight [--d:0.6s]">
+            <p className="intro-up mt-6 font-display text-[clamp(1.15rem,min(2.2dvw,3.6dvh),2rem)] font-medium tracking-tight [--d:0.6s]">
               {bio.title}
             </p>
 
