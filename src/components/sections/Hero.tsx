@@ -6,7 +6,7 @@ import { Sticker } from "@/components/Sticker";
 export function Hero() {
   const ms = education[0];
   return (
-    <section id="top" className="relative flex min-h-[100dvh] flex-col overflow-x-clip pt-16">
+    <section id="top" className="relative flex min-h-[100dvh] flex-col overflow-x-clip pt-24">
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
         <HeroBackdrop />
       </div>
@@ -60,15 +60,17 @@ export function Hero() {
           <div className="flex flex-wrap items-center gap-3 md:col-span-3 md:col-start-10 md:justify-end">
             <a
               href="#work"
-              className="inline-flex h-11 items-center whitespace-nowrap rounded-xl bg-ink px-5 text-sm font-medium text-bg transition-[transform,background-color,color] duration-200 hover:-translate-y-0.5 hover:bg-accent hover:text-accent-ink motion-reduce:hover:translate-y-0"
+              className="group inline-flex h-12 items-center gap-2 whitespace-nowrap rounded-xl border-2 border-ink bg-accent px-6 font-display font-semibold text-accent-ink shadow-[4px_4px_0_var(--color-ink)] transition-[transform,box-shadow] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_var(--color-ink)] active:translate-x-1 active:translate-y-1 active:shadow-none motion-reduce:transition-none"
             >
-              See the work ↓
+              See the work
+              <span aria-hidden className="transition-transform duration-200 group-hover:translate-y-0.5">↓</span>
             </a>
             <a
               href="#contact"
-              className="inline-flex h-11 items-center whitespace-nowrap rounded-xl border border-line-2 px-5 text-sm transition-colors hover:border-ink"
+              className="group inline-flex h-12 items-center gap-2 whitespace-nowrap rounded-xl border-2 border-ink bg-bg px-6 font-display font-semibold shadow-[4px_4px_0_var(--color-ink)] transition-[transform,box-shadow] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_var(--color-ink)] active:translate-x-1 active:translate-y-1 active:shadow-none motion-reduce:transition-none"
             >
               Say hi
+              <span aria-hidden className="transition-transform duration-200 group-hover:translate-x-0.5">→</span>
             </a>
           </div>
         </div>
