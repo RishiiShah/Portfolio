@@ -351,22 +351,19 @@ export function Experience() {
       <Reveal>
         <Timeline active={active} onPick={setActive} />
 
-        <div className="grid gap-10 md:grid-cols-12">
+        <div className="grid gap-8 md:grid-cols-12 md:gap-10">
           <div
             role="tablist"
             aria-label="Roles"
             aria-orientation="vertical"
-            className="-m-2 flex gap-2 overflow-x-auto p-2 pb-3 md:col-span-4 md:m-0 md:flex-col md:overflow-visible md:p-0"
+            className="-m-2 flex gap-3 overflow-x-auto p-2 pb-4 md:col-span-4 md:m-0 md:flex-col md:gap-3 md:overflow-visible md:p-0 lg:col-span-4"
             onKeyDown={onKey}
           >
             {entries.map((x, i) => {
               const on = i === active;
               return [
                 x.kind === "study" && entries[i - 1]?.kind === "work" ? (
-                  <p
-                    key="study-label"
-                    className="label hidden px-5 pt-4 md:block"
-                  >
+                  <p key="study-label" className="label hidden px-1 pt-4 md:block">
                     Study
                   </p>
                 ) : null,
@@ -381,22 +378,19 @@ export function Experience() {
                   aria-controls={`panel-${x.id}`}
                   tabIndex={on ? 0 : -1}
                   onClick={() => setActive(i)}
-                  className={`group relative shrink-0 rounded-2xl border-2 p-5 text-left transition-all duration-300 ${
+                  className={`group relative shrink-0 rounded-2xl border-2 px-5 py-4 text-left transition-[transform,box-shadow,background-color,border-color] duration-200 ${
                     on
-                      ? "border-ink bg-bg-2 shadow-[4px_4px_0_var(--color-ink)]"
-                      : "border-transparent hover:border-line-2 hover:bg-bg-2/60"
+                      ? `-translate-y-0.5 border-ink shadow-[5px_5px_0_var(--color-ink)] ${x.color} ${x.color === "bg-cobalt" ? "text-white" : "text-accent-ink"}`
+                      : "border-line-2 hover:-translate-y-0.5 hover:border-ink hover:shadow-[3px_3px_0_var(--color-ink)]"
                   }`}
                 >
                   <span className="flex flex-col">
-                    <span className="order-2 mt-2 font-display text-xl font-semibold tracking-tight">
-                      {x.role}
+                    <span aria-hidden className={`pointer-events-none absolute right-4 top-2 font-display text-5xl font-semibold leading-none tracking-tighter ${on ? "opacity-25" : "text-ink/10"}`}>
+                      {String(i + 1).padStart(2, "0")}
                     </span>
-                    <span className="order-3 mt-1 text-sm text-ink-2">
-                      {x.organization}
-                    </span>
-                    <span className="order-1 font-mono text-xs text-ink-3">
-                      {x.when}
-                    </span>
+                    <span className={`order-1 font-mono text-xs ${on ? "opacity-70" : "text-ink-3"}`}>{x.when}</span>
+                    <span className="order-2 mt-2 max-w-[85%] font-display text-lg font-semibold leading-tight tracking-tight">{x.role}</span>
+                    <span className={`order-3 mt-0.5 text-sm ${on ? "opacity-80" : "text-ink-2"}`}>{x.organization}</span>
                   </span>
                 </button>,
               ];
@@ -411,87 +405,88 @@ export function Experience() {
               id={`panel-${e.id}`}
               aria-labelledby={`tab-${e.id}`}
               hidden={pi !== active}
-              className="md:col-span-8 [animation:pop-in_0.5s_var(--ease-out-expo)_backwards]"
+              className="md:col-span-8 lg:col-span-8 [animation:pop-in_0.5s_var(--ease-out-expo)_backwards]"
             >
-              <div className="flex flex-wrap items-start justify-between gap-8">
-                <div className="flex flex-col">
-                  <h3 className="order-2 mt-3 font-display text-4xl font-semibold tracking-tight md:text-5xl">
-                    {e.role}{" "}
-                    <span className="flourish font-normal text-ink-2">at</span>{" "}
-                    {e.organization}
-                  </h3>
-                  {/* Date follows the heading in the DOM (reading order) but shows above it. */}
+              <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-6">
+                <div className="flex min-w-0 flex-1 basis-80 flex-col">
                   <p className="order-1 font-mono text-sm text-accent-text">
                     {e.when}
                     {e.location ? ` · ${e.location}` : ""}
                   </p>
-                  <p className="order-3 mt-3 text-lg text-ink-2">{e.summary}</p>
+                  <h3 className="order-2 mt-3 font-display text-4xl font-semibold leading-[1.05] tracking-tight md:text-5xl">
+                    {e.role}
+                  </h3>
+                  <p className="order-3 mt-2 font-display text-2xl tracking-tight">
+                    <span className="flourish text-ink-2">at</span> {e.organization}
+                  </p>
+                  {e.summary ? <p className="order-4 mt-4 max-w-xl leading-relaxed text-ink-2">{e.summary}</p> : null}
                 </div>
-                <dl className="flex gap-4">
-                  {e.highlights.map((h, i) => (
-                    <div
-                      key={h.label}
-                      className={`w-40 rounded-2xl border-2 border-ink p-4 text-accent-ink shadow-[4px_4px_0_var(--color-ink)] ${COLORS[(i + 1) % COLORS.length]} ${
-                        i % 2 ? "rotate-2" : "-rotate-2"
-                      }`}
-                    >
-                      <dd className="font-display text-4xl font-semibold tracking-tight">
-                        <CountUp value={h.value} />
-                      </dd>
-                      <dt className="mt-1 text-xs leading-snug opacity-80">
-                        {h.label}
-                      </dt>
-                    </div>
-                  ))}
-                </dl>
+                {e.highlights.length ? (
+                  <dl className="flex gap-4">
+                    {e.highlights.map((h, i) => (
+                      <div
+                        key={h.label}
+                        className={`w-36 rounded-2xl border-2 border-ink p-4 text-accent-ink shadow-[4px_4px_0_var(--color-ink)] ${COLORS[(i + 1) % COLORS.length]} ${
+                          i % 2 ? "rotate-2" : "-rotate-2"
+                        }`}
+                      >
+                        <dd className="font-display text-3xl font-semibold leading-none tracking-tight">
+                          <CountUp value={h.value} />
+                        </dd>
+                        <dt className="mt-2 text-xs leading-snug opacity-80">{h.label}</dt>
+                      </div>
+                    ))}
+                  </dl>
+                ) : null}
               </div>
 
-              <ul className="mt-10 space-y-4">
-                {e.bullets.map((b, i) => (
-                  <li
-                    key={b}
-                    className="flex gap-4 rounded-2xl border border-line p-5 leading-relaxed text-ink-2 transition-colors [animation:pop-in_0.5s_var(--ease-out-expo)_backwards] hover:border-ink hover:text-ink"
-                    style={{ animationDelay: `${120 + i * 70}ms` }}
-                  >
-                    <span className="font-mono text-xs text-accent-text">
-                      0{i + 1}
-                    </span>
-                    {b}
-                  </li>
-                ))}
-              </ul>
+              {e.bullets.length ? (
+                <ol className="mt-8 space-y-3">
+                  {e.bullets.map((b, i) => (
+                    <li
+                      key={b}
+                      className="group grid grid-cols-[3rem_1fr] items-start gap-x-3 rounded-2xl border border-line px-5 py-4 leading-relaxed text-ink-2 transition-[transform,box-shadow,border-color,color] duration-200 [animation:pop-in_0.5s_var(--ease-out-expo)_backwards] hover:-translate-y-0.5 hover:border-ink hover:text-ink hover:shadow-[3px_3px_0_var(--color-ink)]"
+                      style={{ animationDelay: `${120 + i * 60}ms` }}
+                    >
+                      <span className="font-display text-3xl font-semibold leading-none tracking-tighter text-accent-text transition-transform duration-200 group-hover:-rotate-6">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                      <span>{b}</span>
+                    </li>
+                  ))}
+                </ol>
+              ) : null}
 
               {e.coursework.length ? (
                 <div className="mt-10">
-                  <h4 className="label">Relevant coursework</h4>
-                  <div className="mt-5 grid gap-x-8 gap-y-6 sm:grid-cols-2">
-                    {e.coursework.map((g, gi) => (
-                      <div
-                        key={g.area}
-                        className="[animation:pop-in_0.5s_var(--ease-out-expo)_backwards]"
-                        style={{ animationDelay: `${120 + gi * 70}ms` }}
-                      >
-                        <p className="font-display text-base font-semibold tracking-tight">
-                          {g.area}
-                        </p>
-                        <ul className="mt-2.5 flex flex-wrap gap-1.5">
+                  <div className="flex items-baseline justify-between gap-4">
+                    <h4 className="font-display text-2xl font-semibold tracking-tight md:text-3xl">
+                      Coursework <span className="flourish font-normal text-accent-text">that shaped me</span>
+                    </h4>
+                    <p className="font-mono text-xs text-ink-3">{e.coursework.reduce((n, g) => n + g.courses.length, 0)} courses</p>
+                  </div>
+                  <div className="mt-4 border-t-2 border-ink">
+                    {e.coursework.map((g) => (
+                      <section key={g.area} className="grid gap-x-6 gap-y-2 border-b border-line py-3.5 sm:grid-cols-[9.5rem_1fr]">
+                        <p className="flourish text-xl leading-tight text-accent-text">{g.area}</p>
+                        <ul className="flex flex-wrap items-start gap-1.5">
                           {g.courses.map((c) => (
                             <li
                               key={c}
-                              className="rounded-lg border border-line px-3 py-1.5 text-sm text-ink-2"
+                              className="rounded-lg border border-line-2 px-2.5 py-1 text-sm text-ink-2 transition-[transform,border-color,color] duration-200 hover:-translate-y-0.5 hover:border-ink hover:text-ink"
                             >
                               {c}
                             </li>
                           ))}
                         </ul>
-                      </div>
+                      </section>
                     ))}
                   </div>
                 </div>
               ) : null}
 
               {e.tech.length ? (
-                <ul className="mt-8 flex flex-wrap gap-2">
+                <ul className="mt-6 flex flex-wrap gap-2">
                   {e.tech.map((t) => (
                     <TechChip key={t} name={t} />
                   ))}
