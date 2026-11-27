@@ -16,7 +16,7 @@ export function SectionHead({
   return (
     <Reveal
       className={`mb-14 flex flex-wrap items-end justify-between gap-6 border-b pb-6 md:mb-20 ${
-        tone === "dark" ? "border-bg/15" : "border-line"
+        tone === "dark" ? "border-line-2" : "border-line"
       }`}
     >
       <h2 className="display text-[clamp(3rem,9vw,8rem)]">
@@ -24,7 +24,7 @@ export function SectionHead({
         {title}
         {flourish ? <span className="flourish text-accent"> {flourish}</span> : null}
       </h2>
-      {note ? <p className={`max-w-sm ${tone === "dark" ? "text-bg/60" : "text-ink-2"}`}>{note}</p> : null}
+      {note ? <p className={`max-w-sm ${tone === "dark" ? "text-ink-2" : "text-ink-2"}`}>{note}</p> : null}
     </Reveal>
   );
 }

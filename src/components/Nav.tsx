@@ -117,7 +117,7 @@ export function Nav() {
           <a
             href="#contact"
             onClick={() => setOpen(false)}
-            className="ml-2 inline-flex h-9 items-center rounded-lg bg-accent px-4 font-medium text-accent-ink transition-transform hover:-translate-y-0.5"
+            className="btn btn-accent ml-2 h-9 !rounded-lg px-4 text-sm !shadow-[3px_3px_0_var(--color-ink)]"
           >
             Contact
           </a>

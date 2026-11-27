@@ -218,7 +218,7 @@ function Row({
                       href={l.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex h-10 items-center rounded-xl border border-line-2 px-4 text-sm transition-colors hover:border-accent hover:text-accent"
+                      className="btn h-10 bg-bg px-4 text-sm"
                     >
                       {LINK_LABEL[l.type]} ↗
                     </a>
@@ -334,12 +334,12 @@ export function Work() {
                 onClick={() => setFilter(f.label)}
                 className={`inline-flex h-10 items-center gap-2 rounded-xl border px-4 text-sm transition-all duration-300 ${
                   on
-                    ? "-rotate-2 border-ink bg-ink text-bg shadow-[3px_3px_0_var(--color-accent)]"
+                    ? "-rotate-2 border-ink bg-accent text-accent-ink shadow-[3px_3px_0_var(--color-ink)]"
                     : "border-line-2 text-ink-2 hover:-translate-y-0.5 hover:border-ink hover:text-ink"
                 }`}
               >
                 {f.label}
-                <span className={`font-mono text-xs ${on ? "text-accent" : "text-ink-3"}`}>{count}</span>
+                <span className={`font-mono text-xs ${on ? "text-accent-ink" : "text-ink-3"}`}>{count}</span>
               </button>
             );
           })}

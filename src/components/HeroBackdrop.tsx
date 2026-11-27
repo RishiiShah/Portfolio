@@ -28,7 +28,7 @@ export function HeroBackdrop() {
     let h = 0;
     let raf = 0;
     let visible = true;
-    let colors = { ink: "#8a8377", accent: "#ff5a1f" };
+    let colors = { ink: "#9aa3ba", accent: "#2fc4ae" };
     const pointer = { x: 0, y: 0, active: false };
 
     const readColors = () => {

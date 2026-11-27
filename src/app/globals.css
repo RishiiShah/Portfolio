@@ -1,38 +1,43 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg: #f5f1e8;
-  --color-bg-2: #ede7da;
-  --color-bg-3: #e3dbca;
-  --color-line: rgb(22 19 15 / 0.1);
-  --color-line-2: rgb(22 19 15 / 0.22);
-  --color-ink: #16130f;
-  --color-ink-2: #514b42;
-  --color-ink-3: #8a8377;
-  --color-accent: #ff5a1f;
-  --color-accent-ink: #16130f;
-  --color-cobalt: #2f55ff;
-  --color-sun: #ffc93c;
-  --color-mint: #8fdcb4;
+  --color-bg: #14213d;
+  --color-bg-2: #1b2a4a;
+  --color-bg-3: #25365c;
+  --color-line: rgb(244 237 224 / 0.1);
+  --color-line-2: rgb(244 237 224 / 0.22);
+  --color-ink: #f4ede0;
+  --color-ink-2: #bcc2d2;
+  --color-ink-3: #9aa3ba;
+  --color-accent: #2fc4ae;
+  --color-accent-ink: #14213d;
+  --color-cobalt: #2a43a8;
+  --color-sun: #f3d9a0;
+  --color-mint: #a8e6da;
 
   --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
+  --font-serif: var(--font-hand), "Bradley Hand", cursive;
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Dark: deep teal-black, same hue family as the navy default. */
 [data-theme="dark"] {
-  --color-bg: #13110e;
-  --color-bg-2: #1c1915;
-  --color-bg-3: #27231d;
-  --color-line: rgb(245 241 232 / 0.1);
-  --color-line-2: rgb(245 241 232 / 0.22);
-  --color-ink: #f5f1e8;
-  --color-ink-2: #bdb5a7;
-  --color-ink-3: #7f786c;
-  color-scheme: dark;
+  --color-bg: #071316;
+  --color-bg-2: #0d1e22;
+  --color-bg-3: #142b30;
+  --color-line: rgb(233 228 214 / 0.1);
+  --color-line-2: rgb(233 228 214 / 0.22);
+  --color-ink: #e9e4d6;
+  --color-ink-2: #a9b9b4;
+  --color-ink-3: #8a9c98;
+  --color-accent: #35d0b8;
+  --color-accent-ink: #071316;
+  --color-cobalt: #3b57cc;
+  --color-sun: #f0d59c;
+  --color-mint: #9ee0d2;
 }
 
 ::view-transition-old(root),
@@ -45,7 +50,7 @@
   html {
     background: var(--color-bg);
     color: var(--color-ink);
-    color-scheme: light;
+    color-scheme: dark;
     transition: background-color 0.4s, color 0.4s;
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
@@ -100,9 +105,40 @@
 
   .flourish {
     font-family: var(--font-serif);
-    font-style: italic;
-    font-weight: 400;
-    letter-spacing: -0.02em;
+    font-weight: 500;
+    font-size-adjust: 0.46;
+    letter-spacing: 0;
+  }
+
+  /* Hard-shadow button: lifts on hover, presses in on click. Add a bg-* utility for the fill. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    white-space: nowrap;
+    border: 2px solid var(--color-ink);
+    border-radius: 0.75rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: var(--color-ink);
+    box-shadow: 4px 4px 0 var(--color-ink);
+    transition:
+      transform 0.15s,
+      box-shadow 0.15s,
+      background-color 0.15s;
+  }
+  .btn:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--color-ink);
+  }
+  .btn:active {
+    transform: translate(3px, 3px);
+    box-shadow: 0 0 0 var(--color-ink);
+  }
+  .btn-accent {
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
   }
 
   .char {
