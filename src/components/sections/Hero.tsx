@@ -8,6 +8,7 @@ export function Hero() {
   return (
     <section id="top" className="relative flex min-h-[100dvh] flex-col overflow-x-clip pt-16">
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="hero-gradient absolute inset-0" />
         <HeroBackdrop />
       </div>
 

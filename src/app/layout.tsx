@@ -72,8 +72,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f5f1e8" },
-    { media: "(prefers-color-scheme: dark)", color: "#13110e" },
+    { media: "(prefers-color-scheme: light)", color: "#f4ede0" },
+    { media: "(prefers-color-scheme: dark)", color: "#14213d" },
   ],
   colorScheme: "light dark",
   width: "device-width",
@@ -91,7 +91,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: buildStructuredData() }} />
       </head>
-      <body className="bg-bg font-sans text-ink antialiased">
+      <body className="font-sans text-ink antialiased">
         <div className="grain" aria-hidden />
         <Cursor />
         <HashScroll />
