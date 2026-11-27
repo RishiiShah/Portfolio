@@ -105,7 +105,7 @@ export function Nav() {
             <ul ref={listRef} className="relative mr-2 hidden items-center gap-1 md:flex">
               <span
                 aria-hidden
-                className={`absolute inset-y-0 left-0 rounded-full border-2 border-ink bg-accent shadow-[2px_2px_0_var(--color-ink)] transition-[transform,width,opacity] duration-500 ease-out-expo ${chip ? "opacity-100" : "opacity-0"}`}
+                className={`absolute inset-y-0 left-0 rounded-full bg-ink/10 ring-1 ring-inset ring-ink/20 transition-[transform,width,opacity] duration-500 ease-out-expo ${chip ? "opacity-100" : "opacity-0"}`}
                 style={{ width: chip?.w ?? 0, transform: `translateX(${chip?.x ?? 0}px)` }}
               />
               {links.map((l) => {
@@ -115,7 +115,7 @@ export function Nav() {
                     <a
                       href={`#${l.id}`}
                       aria-current={on ? "location" : undefined}
-                      className={`block rounded-full px-4 py-2 font-medium transition-colors ${on ? "text-accent-ink" : "text-ink-2 hover:text-ink"}`}
+                      className={`block rounded-full px-4 py-2 font-medium transition-colors ${on ? "text-ink" : "text-ink-2 hover:text-ink"}`}
                     >
                       {l.label}
                     </a>
