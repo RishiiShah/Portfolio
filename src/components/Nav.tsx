@@ -89,20 +89,23 @@ export function Nav() {
   return (
     <header className="shell fixed inset-x-0 top-3 z-50">
       <div
-        className={`mx-auto w-full rounded-[1.75rem] border-2 border-ink backdrop-blur-xl transition-[background-color,box-shadow] duration-500 md:w-fit ${
+        className={`mx-auto w-full rounded-[1.75rem] border-2 border-ink backdrop-blur-xl transition-[background-color,box-shadow] duration-500 md:w-[min(100%,66rem)] ${
           scrolled || open ? "bg-bg-2/90 shadow-[5px_5px_0_var(--color-ink)]" : "bg-bg/60 shadow-[3px_3px_0_var(--color-ink)]"
         }`}
       >
-        <nav className="flex h-14 items-center justify-between gap-4 px-2.5 md:gap-10 md:pl-3 md:pr-2.5" aria-label="Main">
+        <nav className="flex h-[4.25rem] items-center justify-between gap-4 px-3 md:h-[4.75rem] md:pl-4 md:pr-3" aria-label="Main">
           <a href="#top" onClick={() => setOpen(false)} className="group flex items-center gap-3" aria-label={`${bio.name}, back to top`}>
-            <span className="grid size-9 place-items-center rounded-full border-2 border-ink bg-sun font-display text-sm font-bold text-[#14213d] shadow-[2px_2px_0_var(--color-ink)] transition-transform duration-300 group-hover:-rotate-12">
+            <span className="grid size-11 place-items-center rounded-full border-2 border-ink bg-sun font-display text-base font-bold text-[#14213d] shadow-[2px_2px_0_var(--color-ink)] transition-transform duration-300 group-hover:-rotate-12">
               RS
             </span>
-            <span className="label hidden !text-ink-2 sm:inline">{time ? `My time · ${time} ET` : "\xa0"}</span>
+            <span className="hidden flex-col leading-tight sm:flex">
+              <span className="font-display text-base font-semibold tracking-tight">Rishabh Shah</span>
+              <span className="label whitespace-nowrap !text-ink-3">{time ? `New Jersey · ${time}` : "\xa0"}</span>
+            </span>
           </a>
 
-          <div className="flex items-center gap-1 text-sm">
-            <ul ref={listRef} className="relative mr-2 hidden items-center gap-1 md:flex">
+          <div className="flex items-center gap-1.5 text-base">
+            <ul ref={listRef} className="relative mr-3 hidden items-center gap-1 md:flex">
               <span
                 aria-hidden
                 className={`absolute inset-y-0 left-0 rounded-full bg-ink/10 ring-1 ring-inset ring-ink/20 transition-[transform,width,opacity] duration-500 ease-out-expo ${chip ? "opacity-100" : "opacity-0"}`}
@@ -115,7 +118,7 @@ export function Nav() {
                     <a
                       href={`#${l.id}`}
                       aria-current={on ? "location" : undefined}
-                      className={`block rounded-full px-4 py-2 font-medium transition-colors ${on ? "text-ink" : "text-ink-2 hover:text-ink"}`}
+                      className={`block rounded-full px-5 py-2.5 font-medium transition-colors ${on ? "text-ink" : "text-ink-2 hover:text-ink"}`}
                     >
                       {l.label}
                     </a>
@@ -124,7 +127,7 @@ export function Nav() {
               })}
             </ul>
             <ThemeToggle />
-            <a href="#contact" onClick={() => setOpen(false)} className="btn btn-accent ml-1 h-10 !rounded-full px-5 text-sm !shadow-[3px_3px_0_var(--color-ink)]">
+            <a href="#contact" onClick={() => setOpen(false)} className="btn btn-accent ml-1 h-11 !rounded-full px-6 text-base !shadow-[3px_3px_0_var(--color-ink)]">
               Contact
             </a>
             <button
@@ -133,7 +136,7 @@ export function Nav() {
               aria-expanded={open}
               aria-controls="mobile-menu"
               aria-label={open ? "Close menu" : "Open menu"}
-              className="ml-1 grid size-10 place-items-center rounded-full border-2 border-ink md:hidden"
+              className="ml-1 grid size-11 place-items-center rounded-full border-2 border-ink md:hidden"
             >
               <span aria-hidden className="relative block h-3 w-4">
                 <span className={`absolute left-0 h-0.5 w-4 rounded-full bg-ink transition-all duration-300 ${open ? "top-[5px] rotate-45" : "top-0"}`} />
