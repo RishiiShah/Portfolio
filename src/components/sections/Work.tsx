@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import Image from "next/image";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { projects, type Project } from "@/data";
 import { ProjectModal } from "@/components/ProjectModal";
 import { SectionHead } from "@/components/SectionHead";
@@ -18,6 +19,8 @@ const FILTERS = [
   { label: "AI / ML", tags: ["AI/ML", "MLOps"] },
   { label: "Research", tags: ["Research"] },
 ] as const;
+
+const TINTS = ["bg-sun", "bg-accent", "bg-mint", "bg-cobalt"] as const;
 
 function TechStack({ tech, className }: { tech: string[]; className: string }) {
   const iconed = tech.filter((t) => techIcons[t]).slice(0, 6);
@@ -37,55 +40,92 @@ function TechStack({ tech, className }: { tech: string[]; className: string }) {
   );
 }
 
-function Row({ project, index, onOpen }: { project: Project; index: number; onOpen: () => void }) {
-  const punch = project.metrics?.[0];
+function Story({ project, index, total, on, onOpen, setRef }: { project: Project; index: number; total: number; on: boolean; onOpen: () => void; setRef: (el: HTMLElement | null) => void }) {
+  const cs = project.caseStudy;
+  const metrics = (project.metrics ?? []).slice(0, 3);
+  const name = project.title.split(/:| & | via /)[0];
   return (
-    <li
-      className="border-b border-line [animation:pop-in_0.4s_var(--ease-out-expo)_backwards]"
-      style={{ animationDelay: `${index * 40}ms` }}
+    <article
+      ref={setRef}
+      id={`project-${project.slug}`}
+      data-slug={project.slug}
+      aria-label={name}
+      className={`scroll-mt-28 border-t-2 border-ink pt-6 transition-opacity duration-500 md:pt-8 ${on ? "" : "md:opacity-50"}`}
     >
-      <button
-        type="button"
-        onClick={onOpen}
-        aria-haspopup="dialog"
-        data-cursor="read"
-        className="group grid w-full grid-cols-[3rem_1fr_auto] items-baseline gap-4 py-7 text-left md:grid-cols-[5rem_1fr_14rem_5rem_2rem] md:py-8"
-      >
-        <span className="font-mono text-sm text-ink-3 transition-colors group-hover:text-accent-text">
+      <div className="relative">
+        <span aria-hidden className="pointer-events-none absolute -top-4 right-0 select-none font-display text-[clamp(5rem,14dvw,11rem)] font-semibold leading-none tracking-tighter text-ink/[0.07]">
           {String(index + 1).padStart(2, "0")}
         </span>
-        <span>
-          <span className="block font-display text-[clamp(1.85rem,4.5dvw,3.75rem)] font-semibold leading-none tracking-tight transition-transform duration-300 ease-out-expo group-hover:translate-x-2 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0">
-            {project.title.split(/:| & | via /)[0]}
-          </span>
-          {project.award ? (
-            <span className="mt-3 inline-flex items-center gap-2 rounded-full border border-accent/40 px-3 py-1 text-xs text-accent-text">
-              ✦ {project.award}
-            </span>
-          ) : null}
-          <span className="mt-4 block max-w-2xl text-base leading-snug text-ink-2 md:text-lg">{project.tagline}</span>
-          <TechStack tech={project.tech} className="mt-4 md:hidden" />
-        </span>
-        <span className="hidden md:block">
-          {punch ? (
-            <span className="block">
-              <span className="font-display text-2xl font-semibold tracking-tight text-ink">{punch.value}</span>
-              <span className="mt-1 block text-xs text-ink-3">{punch.label}</span>
-            </span>
-          ) : (
-            <span className="block text-sm text-ink-2">{project.tags.join(" / ")}</span>
-          )}
-          <TechStack tech={project.tech} className="mt-4" />
-        </span>
-        <span className="hidden font-mono text-sm text-ink-3 md:block">{project.year}</span>
-        <span
-          aria-hidden
-          className="grid size-8 place-items-center rounded-full border border-line-2 text-lg transition-[transform,background-color,border-color,color] duration-300 group-hover:border-accent group-hover:bg-accent group-hover:text-accent-ink"
+        <p className="relative font-mono text-xs text-ink-3">
+          {project.year} · {project.tags.slice(0, 2).join(" / ")} · {index + 1} of {total}
+        </p>
+        <h3 className="relative mt-4 font-display text-[clamp(2.5rem,5.5dvw,5rem)] font-semibold leading-[1.02] tracking-tight">{name}</h3>
+      </div>
+      {project.award ? (
+        <span className="mt-4 inline-flex -rotate-1 items-center gap-2 rounded-lg border-2 border-ink bg-sun px-3 py-1 text-xs font-semibold text-accent-ink shadow-[3px_3px_0_var(--color-ink)]">✦ {project.award}</span>
+      ) : null}
+      <p className="mt-4 max-w-2xl text-lg leading-snug text-ink-2 md:text-xl">{project.tagline}</p>
+
+      {project.shot ? (
+        <figure className="mt-8 -rotate-[0.6deg] overflow-hidden rounded-2xl border-2 border-ink bg-bg shadow-[6px_6px_0_var(--color-ink)] transition-transform duration-300 hover:rotate-0">
+          <Image
+            src={project.shot.src}
+            width={project.shot.width}
+            height={project.shot.height}
+            alt={project.shot.label}
+            sizes="(min-width: 768px) 70vw, 100vw"
+            className="block h-auto w-full"
+          />
+        </figure>
+      ) : null}
+
+      {metrics.length ? (
+        <dl className="mt-8 flex flex-wrap gap-4">
+          {metrics.map((m, mi) => (
+            <div
+              key={m.label}
+              className={`min-w-[9.5rem] rounded-2xl border-2 border-ink p-4 text-accent-ink shadow-[4px_4px_0_var(--color-ink)] ${TINTS[mi % 3]} ${mi % 2 ? "rotate-2" : "-rotate-2"}`}
+            >
+              <dd className="font-display text-3xl font-semibold leading-none tracking-tight">{m.value}</dd>
+              <dt className="mt-2 max-w-[13rem] text-xs leading-snug opacity-80">{m.label}</dt>
+            </div>
+          ))}
+        </dl>
+      ) : null}
+
+      {cs ? (
+        <dl className="mt-10 grid gap-x-8 gap-y-6 leading-relaxed lg:grid-cols-3">
+          {(
+            [
+              ["The problem", cs.problem],
+              ["What I built", cs.built],
+              ["What came of it", cs.result],
+            ] as const
+          ).map(([k, v], i) => (
+            <div key={k} className={i === 2 ? "-rotate-[0.8deg] rounded-2xl border-2 border-ink bg-bg-2 p-4 shadow-[4px_4px_0_var(--color-ink)]" : "p-1"}>
+              <dt className="flourish text-2xl leading-none text-accent-text">{k}</dt>
+              <dd className={`mt-2 text-sm ${i === 2 ? "text-ink" : "text-ink-2"}`}>{v}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
+
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
+        <TechStack tech={project.tech} className="" />
+        <button
+          type="button"
+          onClick={onOpen}
+          aria-haspopup="dialog"
+          data-cursor="read"
+          className="group inline-flex h-11 items-center gap-2 rounded-xl border-2 border-ink bg-accent px-5 font-display text-sm font-semibold text-accent-ink shadow-[3px_3px_0_var(--color-ink)] transition-[transform,box-shadow] duration-150 hover:-translate-x-px hover:-translate-y-px hover:shadow-[4px_4px_0_var(--color-ink)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
         >
-          ↗
-        </span>
-      </button>
-    </li>
+          Deep dive: data flow, hard parts
+          <span aria-hidden className="transition-transform duration-200 group-hover:translate-x-0.5">
+            →
+          </span>
+        </button>
+      </div>
+    </article>
   );
 }
 
@@ -98,6 +138,29 @@ export function Work() {
     (p) => active.tags.length === 0 || p.tags.some((t) => (active.tags as readonly string[]).includes(t)),
   );
   const openSlug = open && shown.some((p) => p.slug === open) ? open : null;
+  const [current, setCurrent] = useState<string | null>(null);
+  const refs = useRef<Record<string, HTMLElement | null>>({});
+  const activeSlug = shown.some((p) => p.slug === current) ? current : shown[0]?.slug;
+
+  // Scroll-spy: the project crossing the upper-middle of the viewport is the current one.
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (list) => {
+        for (const e of list) if (e.isIntersecting) setCurrent((e.target as HTMLElement).dataset.slug ?? null);
+      },
+      { rootMargin: "-30% 0px -60% 0px" },
+    );
+    Object.values(refs.current).forEach((el) => el && io.observe(el));
+    return () => io.disconnect();
+  }, [filter]);
+
+  const goTo = (slug: string) => {
+    setCurrent(slug);
+    refs.current[slug]?.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      block: "start",
+    });
+  };
 
   const setFilterAndReset = (label: (typeof FILTERS)[number]["label"]) => {
     setFilter(label);
@@ -137,11 +200,47 @@ export function Work() {
             );
           })}
         </div>
-        <ul key={filter}>
-          {shown.map((p, i) => (
-            <Row key={p.slug} project={p} index={i} onOpen={() => setOpen(p.slug)} />
-          ))}
-        </ul>
+        <div key={filter} className="grid gap-10 md:grid-cols-12 md:gap-12">
+          <nav aria-label="Projects" className="hidden md:sticky md:top-24 md:col-span-3 md:block md:self-start">
+            <ol className="space-y-1">
+              {shown.map((p, i) => {
+                const on = p.slug === activeSlug;
+                return (
+                  <li key={p.slug}>
+                    <button
+                      type="button"
+                      onClick={() => goTo(p.slug)}
+                      aria-current={on ? "true" : undefined}
+                      className={`flex w-full items-baseline gap-3 rounded-xl border-2 px-3 py-2 text-left transition-[transform,box-shadow,background-color,border-color,color] duration-200 ${
+                        on
+                          ? `-translate-x-1 border-ink shadow-[4px_4px_0_var(--color-ink)] ${TINTS[i % 4]} ${i % 4 === 3 ? "text-white" : "text-accent-ink"}`
+                          : "border-transparent text-ink-3 hover:translate-x-0.5 hover:text-ink"
+                      }`}
+                    >
+                      <span className="font-mono text-xs">{String(i + 1).padStart(2, "0")}</span>
+                      <span className="font-display text-base font-medium tracking-tight">{p.title.split(/:| & | via /)[0]}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          </nav>
+          <div className="min-w-0 space-y-20 md:col-span-9 md:space-y-28">
+            {shown.map((p, i) => (
+              <Story
+                key={p.slug}
+                project={p}
+                index={i}
+                total={shown.length}
+                on={p.slug === activeSlug}
+                onOpen={() => setOpen(p.slug)}
+                setRef={(el) => {
+                  refs.current[p.slug] = el;
+                }}
+              />
+            ))}
+          </div>
+        </div>
       </Reveal>
 
       <Reveal className="mt-20">
