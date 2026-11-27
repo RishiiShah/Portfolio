@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { bio, sections } from "@/data";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
@@ -72,92 +72,96 @@ export function Nav() {
     };
   }, [open]);
 
-  const solid = scrolled || open;
+  const listRef = useRef<HTMLUListElement>(null);
+  const [chip, setChip] = useState<{ x: number; w: number } | null>(null);
+
+  // The teal chip slides to whichever link is current.
+  useLayoutEffect(() => {
+    const place = () => {
+      const a = active ? listRef.current?.querySelector<HTMLElement>(`[data-id="${active}"]`) : null;
+      setChip(a ? { x: a.offsetLeft, w: a.offsetWidth } : null);
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [active]);
 
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-500 ${
-        solid ? "border-b border-line bg-bg/80 backdrop-blur-xl" : "border-b border-transparent"
-      }`}
-    >
-      <nav className="shell flex h-16 items-center justify-between gap-6" aria-label="Main">
-        <a href="#top" onClick={() => setOpen(false)} className="group flex items-center gap-3" aria-label={`${bio.name}, back to top`}>
-          <span className="grid size-8 place-items-center rounded-full bg-ink font-display text-sm font-bold text-bg transition-colors group-hover:bg-accent">
-            RS
-          </span>
-          <span className="label hidden !text-ink-2 sm:inline">
-            {time ? `My time · ${time} ET` : "\u00a0"}
-          </span>
-        </a>
+    <header className="shell fixed inset-x-0 top-3 z-50">
+      <div
+        className={`rounded-[1.75rem] border-2 border-ink backdrop-blur-xl transition-[background-color,box-shadow] duration-500 ${
+          scrolled || open ? "bg-bg-2/90 shadow-[5px_5px_0_var(--color-ink)]" : "bg-bg/60 shadow-[3px_3px_0_var(--color-ink)]"
+        }`}
+      >
+        <nav className="flex h-14 items-center justify-between gap-4 px-2.5 md:pl-3" aria-label="Main">
+          <a href="#top" onClick={() => setOpen(false)} className="group flex items-center gap-3" aria-label={`${bio.name}, back to top`}>
+            <span className="grid size-9 place-items-center rounded-full border-2 border-ink bg-sun font-display text-sm font-bold text-[#14213d] shadow-[2px_2px_0_var(--color-ink)] transition-transform duration-300 group-hover:-rotate-12">
+              RS
+            </span>
+            <span className="label hidden !text-ink-2 sm:inline">{time ? `My time · ${time} ET` : "\xa0"}</span>
+          </a>
 
-        <div className="flex items-center gap-1 text-sm">
-          <ul className="mr-2 hidden items-center gap-1 md:flex">
-            {links.map((l) => {
-              const on = active === l.id;
-              return (
-                <li key={l.id}>
+          <div className="flex items-center gap-1 text-sm">
+            <ul ref={listRef} className="relative mr-2 hidden items-center gap-1 md:flex">
+              <span
+                aria-hidden
+                className={`absolute inset-y-0 left-0 rounded-full border-2 border-ink bg-accent shadow-[2px_2px_0_var(--color-ink)] transition-[transform,width,opacity] duration-500 ease-out-expo ${chip ? "opacity-100" : "opacity-0"}`}
+                style={{ width: chip?.w ?? 0, transform: `translateX(${chip?.x ?? 0}px)` }}
+              />
+              {links.map((l) => {
+                const on = active === l.id;
+                return (
+                  <li key={l.id} data-id={l.id} className="relative">
+                    <a
+                      href={`#${l.id}`}
+                      aria-current={on ? "location" : undefined}
+                      className={`block rounded-full px-4 py-2 font-medium transition-colors ${on ? "text-accent-ink" : "text-ink-2 hover:text-ink"}`}
+                    >
+                      {l.label}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+            <ThemeToggle />
+            <a href="#contact" onClick={() => setOpen(false)} className="btn btn-accent ml-1 h-10 !rounded-full px-5 text-sm !shadow-[3px_3px_0_var(--color-ink)]">
+              Contact
+            </a>
+            <button
+              type="button"
+              onClick={() => setOpen((o) => !o)}
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+              aria-label={open ? "Close menu" : "Open menu"}
+              className="ml-1 grid size-10 place-items-center rounded-full border-2 border-ink md:hidden"
+            >
+              <span aria-hidden className="relative block h-3 w-4">
+                <span className={`absolute left-0 h-0.5 w-4 rounded-full bg-ink transition-all duration-300 ${open ? "top-[5px] rotate-45" : "top-0"}`} />
+                <span className={`absolute left-0 top-[5px] h-0.5 w-4 rounded-full bg-ink transition-opacity duration-200 ${open ? "opacity-0" : ""}`} />
+                <span className={`absolute left-0 h-0.5 w-4 rounded-full bg-ink transition-all duration-300 ${open ? "top-[5px] -rotate-45" : "top-[10px]"}`} />
+              </span>
+            </button>
+          </div>
+        </nav>
+
+        <div id="mobile-menu" className={`grid transition-[grid-template-rows] duration-500 ease-out-expo md:hidden ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
+          <div className="overflow-hidden" inert={!open}>
+            <ul className="px-5 pb-4">
+              {links.map((l, i) => (
+                <li key={l.id} className="border-t border-line-2">
                   <a
                     href={`#${l.id}`}
-                    aria-current={on ? "location" : undefined}
-                    className={`relative rounded-lg px-3 py-2 transition-colors ${on ? "text-ink" : "text-ink-2 hover:text-ink"}`}
+                    onClick={() => setOpen(false)}
+                    aria-current={active === l.id ? "location" : undefined}
+                    className="flex items-baseline justify-between py-3.5"
                   >
-                    {l.label}
-                    <span
-                      aria-hidden
-                      className={`absolute inset-x-3 -bottom-0.5 h-0.5 origin-left rounded-full bg-accent transition-transform duration-500 ease-out-expo ${
-                        on ? "scale-x-100" : "scale-x-0"
-                      }`}
-                    />
+                    <span className={`font-display text-3xl font-semibold tracking-tight ${active === l.id ? "text-accent" : ""}`}>{l.label}</span>
+                    <span className="font-mono text-xs text-ink-3">0{i + 1}</span>
                   </a>
                 </li>
-              );
-            })}
-          </ul>
-          <ThemeToggle />
-          <a
-            href="#contact"
-            onClick={() => setOpen(false)}
-            className="btn btn-accent ml-2 h-9 !rounded-lg px-4 text-sm !shadow-[3px_3px_0_var(--color-ink)]"
-          >
-            Contact
-          </a>
-          <button
-            type="button"
-            onClick={() => setOpen((o) => !o)}
-            aria-expanded={open}
-            aria-controls="mobile-menu"
-            aria-label={open ? "Close menu" : "Open menu"}
-            className="ml-1 grid size-9 place-items-center rounded-lg border border-line-2 md:hidden"
-          >
-            <span aria-hidden className="relative block h-3 w-4">
-              <span className={`absolute left-0 h-0.5 w-4 rounded-full bg-ink transition-all duration-300 ${open ? "top-[5px] rotate-45" : "top-0"}`} />
-              <span className={`absolute left-0 top-[5px] h-0.5 w-4 rounded-full bg-ink transition-opacity duration-200 ${open ? "opacity-0" : ""}`} />
-              <span className={`absolute left-0 h-0.5 w-4 rounded-full bg-ink transition-all duration-300 ${open ? "top-[5px] -rotate-45" : "top-[10px]"}`} />
-            </span>
-          </button>
-        </div>
-      </nav>
-
-      <div
-        id="mobile-menu"
-        className={`grid transition-[grid-template-rows] duration-500 ease-out-expo md:hidden ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
-      >
-        <div className="overflow-hidden" inert={!open}>
-          <ul className="shell pb-6 pt-2">
-            {links.map((l, i) => (
-              <li key={l.id} className="border-t border-line">
-                <a
-                  href={`#${l.id}`}
-                  onClick={() => setOpen(false)}
-                  aria-current={active === l.id ? "location" : undefined}
-                  className="flex items-baseline justify-between py-4"
-                >
-                  <span className={`font-display text-3xl font-semibold tracking-tight ${active === l.id ? "text-accent" : ""}`}>{l.label}</span>
-                  <span className="font-mono text-xs text-ink-3">0{i + 1}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
     </header>
