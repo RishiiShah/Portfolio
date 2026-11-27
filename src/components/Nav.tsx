@@ -36,7 +36,7 @@ function useActiveSection() {
     );
     els.forEach((el) => io.observe(el));
     const onScroll = () => {
-      if (els[0] && els[0].getBoundingClientRect().top > window.innerHeight * 0.3) setActive(null);
+      if (els[0] && window.scrollY < els[0].offsetTop - window.innerHeight * 0.3) setActive(null);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
@@ -50,7 +50,15 @@ function useActiveSection() {
 export function Nav() {
   const time = useNewJerseyTime();
   const active = useActiveSection();
+  const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -64,11 +72,15 @@ export function Nav() {
     };
   }, [open]);
 
+  const solid = scrolled || open;
+
   return (
-    <header className="fixed inset-x-0 top-3 z-50">
-      <div className="shell">
-      <div className="rounded-2xl border-2 border-ink bg-bg shadow-[4px_4px_0_var(--color-ink)]">
-      <nav className="flex h-14 items-center justify-between gap-6 pl-3 pr-2" aria-label="Main">
+    <header
+      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-500 ${
+        solid ? "border-b border-line bg-bg/80 backdrop-blur-xl" : "border-b border-transparent"
+      }`}
+    >
+      <nav className="shell flex h-16 items-center justify-between gap-6" aria-label="Main">
         <a href="#top" onClick={() => setOpen(false)} className="group flex items-center gap-3" aria-label={`${bio.name}, back to top`}>
           <span className="grid size-8 place-items-center rounded-full bg-ink font-display text-sm font-bold text-bg transition-colors group-hover:bg-accent">
             RS
@@ -87,9 +99,15 @@ export function Nav() {
                   <a
                     href={`#${l.id}`}
                     aria-current={on ? "location" : undefined}
-                    className={`rounded-lg px-3 py-1.5 font-medium transition-colors ${on ? "bg-accent text-accent-ink" : "text-ink-2 hover:bg-bg-3 hover:text-ink"}`}
+                    className={`relative rounded-lg px-3 py-2 transition-colors ${on ? "text-ink" : "text-ink-2 hover:text-ink"}`}
                   >
                     {l.label}
+                    <span
+                      aria-hidden
+                      className={`absolute inset-x-3 -bottom-0.5 h-0.5 origin-left rounded-full bg-accent transition-transform duration-500 ease-out-expo ${
+                        on ? "scale-x-100" : "scale-x-0"
+                      }`}
+                    />
                   </a>
                 </li>
               );
@@ -99,7 +117,7 @@ export function Nav() {
           <a
             href="#contact"
             onClick={() => setOpen(false)}
-            className="ml-2 inline-flex h-11 items-center rounded-lg border-2 border-ink bg-accent px-4 font-medium text-accent-ink shadow-[2px_2px_0_var(--color-ink)] transition-[transform,box-shadow] duration-150 hover:-translate-x-px hover:-translate-y-px hover:shadow-[3px_3px_0_var(--color-ink)] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none md:h-9 motion-reduce:transition-none"
+            className="ml-2 inline-flex h-9 items-center rounded-lg bg-accent px-4 font-medium text-accent-ink transition-transform hover:-translate-y-0.5"
           >
             Contact
           </a>
@@ -109,7 +127,7 @@ export function Nav() {
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? "Close menu" : "Open menu"}
-            className="ml-1 grid size-11 place-items-center rounded-lg border border-line-2 md:hidden"
+            className="ml-1 grid size-9 place-items-center rounded-lg border border-line-2 md:hidden"
           >
             <span aria-hidden className="relative block h-3 w-4">
               <span className={`absolute left-0 h-0.5 w-4 rounded-full bg-ink transition-all duration-300 ${open ? "top-[5px] rotate-45" : "top-0"}`} />
@@ -122,7 +140,7 @@ export function Nav() {
 
       <div
         id="mobile-menu"
-        className={`fold grid transition-[grid-template-rows] duration-500 ease-out-expo md:hidden ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+        className={`grid transition-[grid-template-rows] duration-500 ease-out-expo md:hidden ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
       >
         <div className="overflow-hidden" inert={!open}>
           <ul className="shell pb-6 pt-2">
@@ -134,15 +152,13 @@ export function Nav() {
                   aria-current={active === l.id ? "location" : undefined}
                   className="flex items-baseline justify-between py-4"
                 >
-                  <span className={`font-display text-3xl font-semibold tracking-tight ${active === l.id ? "text-accent-text" : ""}`}>{l.label}</span>
+                  <span className={`font-display text-3xl font-semibold tracking-tight ${active === l.id ? "text-accent" : ""}`}>{l.label}</span>
                   <span className="font-mono text-xs text-ink-3">0{i + 1}</span>
                 </a>
               </li>
             ))}
           </ul>
         </div>
-      </div>
-      </div>
       </div>
     </header>
   );

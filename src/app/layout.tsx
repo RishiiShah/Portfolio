@@ -1,8 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Caveat, Geist, JetBrains_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Geist, Instrument_Serif, JetBrains_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { Cursor } from "@/components/Cursor";
-import { HashScroll } from "@/components/HashScroll";
 import { bio } from "@/data";
 import { buildStructuredData } from "@/lib/structured-data";
 import { getSiteUrl, sanitizeForMeta } from "@/lib/site";
@@ -20,11 +19,12 @@ const geist = Geist({
   display: "swap",
 });
 
-const hand = Caveat({
-  variable: "--font-hand",
+const instrument = Instrument_Serif({
+  variable: "--font-instrument",
   subsets: ["latin"],
   display: "swap",
-  weight: ["500", "600"],
+  weight: "400",
+  style: ["normal", "italic"],
 });
 
 const mono = JetBrains_Mono({
@@ -72,10 +72,10 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#14213d" },
-    { media: "(prefers-color-scheme: dark)", color: "#071316" },
+    { media: "(prefers-color-scheme: light)", color: "#f5f1e8" },
+    { media: "(prefers-color-scheme: dark)", color: "#13110e" },
   ],
-  colorScheme: "dark",
+  colorScheme: "light dark",
   width: "device-width",
   initialScale: 1,
 };
@@ -84,17 +84,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${bricolage.variable} ${geist.variable} ${hand.variable} ${mono.variable}`}
+      className={`${bricolage.variable} ${geist.variable} ${instrument.variable} ${mono.variable}`}
       suppressHydrationWarning
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: buildStructuredData() }} />
       </head>
-      <body className="font-sans text-ink antialiased">
+      <body className="bg-bg font-sans text-ink antialiased">
         <div className="grain" aria-hidden />
         <Cursor />
-        <HashScroll />
         {children}
         <Analytics />
       </body>

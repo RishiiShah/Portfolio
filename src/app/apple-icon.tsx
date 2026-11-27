@@ -18,7 +18,7 @@ export default function AppleIcon() {
       >
         <div style={{ display: "flex", alignItems: "flex-end", fontSize: 72, fontWeight: 800, letterSpacing: "-0.05em", color: "#edeae2" }}>
           RS
-          <div style={{ width: 16, height: 16, borderRadius: 8, background: "#2fc4ae", marginLeft: 4, marginBottom: 18 }} />
+          <div style={{ width: 16, height: 16, borderRadius: 8, background: "#ff5a1f", marginLeft: 4, marginBottom: 18 }} />
         </div>
       </div>
     ),

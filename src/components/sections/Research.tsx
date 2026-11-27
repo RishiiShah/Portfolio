@@ -5,7 +5,7 @@ import { SectionHead } from "@/components/SectionHead";
 export function Research() {
   const sorted = [...publications].sort((a, b) => b.year - a.year);
   return (
-    <section id="research" className="on-ink scroll-mt-16 bg-ink py-28 text-bg md:py-40">
+    <section id="research" className="scroll-mt-16 bg-ink py-28 text-bg md:py-40">
       <div className="shell">
         <SectionHead
           index="03"
@@ -23,7 +23,7 @@ export function Research() {
                 as="li"
                 key={pub.title}
                 delay={i * 80}
-                className="zoom-in flex h-full flex-col rounded-3xl border border-bg/15 p-8 transition-colors hover:border-bg/40"
+                className="flex h-full flex-col rounded-3xl border border-bg/15 p-8 transition-colors hover:border-bg/40"
               >
                   <div className="flex items-center justify-between font-mono text-xs uppercase tracking-wider text-bg/50">
                     <span>{pub.publisher ?? "Conference"}</span>

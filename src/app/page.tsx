@@ -10,14 +10,8 @@ import { Footer } from "@/components/Footer";
 export default function Home() {
   return (
     <>
-      <a
-        href="#work"
-        className="fixed left-4 top-4 z-[100] -translate-y-16 rounded-lg bg-accent px-4 py-2 font-medium text-accent-ink opacity-0 transition-[transform,opacity] focus:translate-y-0 focus:opacity-100 focus:outline-none"
-      >
-        Skip to work
-      </a>
       <Nav />
-      <main id="main">
+      <main>
         <Hero />
         <Work />
         <Experience />

@@ -2,136 +2,159 @@
 
 import { useEffect, useRef } from "react";
 
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const GAP = 30;
+const REACH = 240;
+const WAVE_SPEED = 0.7;
+const WAVE_WIDTH = 60;
 
-/** Dithered wave field: slow noise waves drawn as Bayer-dithered squares, with a ripple that follows the pointer. */
+type Needle = { x: number; y: number; a: number };
+type Ripple = { x: number; y: number; t: number };
+
+const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+
 export function HeroBackdrop() {
-  const ref = useRef<HTMLCanvasElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    const canvas = ref.current;
+    const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const host = canvas?.parentElement;
+    if (!canvas || !ctx || !host) return;
 
-    let W = 0;
-    let H = 0;
-    let dpr = 1;
-    let pitch = 11;
-    const resize = () => {
-      const p = canvas.parentElement;
-      if (!p) return;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      W = p.clientWidth;
-      H = p.clientHeight;
-      pitch = W < 768 ? 9 : 11;
-      canvas.width = Math.round(W * dpr);
-      canvas.height = Math.round(H * dpr);
-    };
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let needles: Needle[] = [];
+    let ripples: Ripple[] = [];
+    let w = 0;
+    let h = 0;
+    let raf = 0;
+    let visible = true;
+    let colors = { ink: "#8a8377", accent: "#ff5a1f" };
+    const pointer = { x: 0, y: 0, active: false };
 
-    let base = "#525c75";
-    let accent = "#2fc4ae";
     const readColors = () => {
-      const cs = getComputedStyle(canvas);
-      base = cs.getPropertyValue("--color-ink-3").trim() || base;
-      accent = cs.getPropertyValue("--color-accent").trim() || accent;
+      const s = getComputedStyle(document.documentElement);
+      colors = {
+        ink: s.getPropertyValue("--color-ink-3").trim() || colors.ink,
+        accent: s.getPropertyValue("--color-accent").trim() || colors.accent,
+      };
     };
 
-    let px = -9999;
-    let py = -9999;
-    let strength = 0;
-    let target = 0;
-
-    const draw = (t: number) => {
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      w = rect.width;
+      h = rect.height;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, W, H);
-      const cols = Math.ceil(W / pitch);
-      const rows = Math.ceil(H / pitch);
-      const size = pitch * 0.34;
-      for (let r = 0; r < rows; r++) {
-        const y = r * pitch;
-        for (let c = 0; c < cols; c++) {
-          const x = c * pitch;
-          const a = Math.sin(x * 0.012 + t * 0.5 + Math.sin(y * 0.008 + t * 0.3) * 2);
-          const b = Math.sin((x * 0.7 + y * 0.5) * 0.01 - t * 0.35);
-          let v = 0.5 + 0.28 * a + 0.22 * b;
-          if (strength > 0.01) {
-            const dx = x - px;
-            const dy = y - py;
-            const d = Math.sqrt(dx * dx + dy * dy);
-            v += Math.exp(-d / 180) * Math.sin(d * 0.06 - t * 4) * 0.6 * strength;
-          }
-          v *= 0.3 + 0.7 * (x / W);
-          if (v <= (BAYER[(r & 3) * 4 + (c & 3)] + 0.5) / 16) continue;
-          const hot = v > 0.78;
-          ctx.globalAlpha = hot ? 0.9 : 0.3;
-          ctx.fillStyle = hot ? accent : base;
-          ctx.fillRect(x, y, size, size);
+      needles = [];
+      const ox = (w % GAP) / 2 + GAP / 2;
+      const oy = (h % GAP) / 2 + GAP / 2;
+      for (let y = oy; y < h; y += GAP) {
+        for (let x = ox; x < w; x += GAP) needles.push({ x, y, a: -Math.PI / 4 });
+      }
+      if (reduced) frame(performance.now());
+    };
+
+    const target = (now: number) => {
+      if (pointer.active) return pointer;
+      const t = now / 6000;
+      return { x: w * (0.5 + 0.35 * Math.cos(t)), y: h * (0.5 + 0.3 * Math.sin(t * 1.3)) };
+    };
+
+    const frame = (now: number) => {
+      const tgt = target(now);
+      ripples = ripples.filter((r) => (now - r.t) * WAVE_SPEED < Math.hypot(w, h) + WAVE_WIDTH);
+      ctx.clearRect(0, 0, w, h);
+      ctx.lineCap = "round";
+
+      for (const n of needles) {
+        const dx = tgt.x - n.x;
+        const dy = tgt.y - n.y;
+        const d = Math.hypot(dx, dy);
+        let goal = Math.atan2(dy, dx);
+        let wave = 0;
+        for (const r of ripples) {
+          const off = Math.abs(Math.hypot(n.x - r.x, n.y - r.y) - (now - r.t) * WAVE_SPEED);
+          if (off < WAVE_WIDTH) wave = Math.max(wave, 1 - off / WAVE_WIDTH);
         }
+        goal += wave * Math.PI;
+        n.a += reduced ? wrap(goal - n.a) : wrap(goal - n.a) * 0.12;
+
+        const near = pointer.active ? Math.max(0, 1 - d / REACH) : 0;
+        const glow = Math.max(near, wave);
+        const len = 4 + glow * 9;
+        const cx = Math.cos(n.a) * len;
+        const cy = Math.sin(n.a) * len;
+
+        ctx.globalAlpha = 0.35 + glow * 0.65;
+        ctx.strokeStyle = glow > 0.15 ? colors.accent : colors.ink;
+        ctx.lineWidth = 1.4 + glow * 0.8;
+        ctx.beginPath();
+        ctx.moveTo(n.x - cx, n.y - cy);
+        ctx.lineTo(n.x + cx, n.y + cy);
+        ctx.stroke();
       }
       ctx.globalAlpha = 1;
     };
 
-    resize();
-    readColors();
+    const loop = (now: number) => {
+      if (visible) frame(now);
+      raf = requestAnimationFrame(loop);
+    };
 
+    const local = (e: PointerEvent) => {
+      const r = canvas.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    };
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
-      const r = canvas.getBoundingClientRect();
-      px = e.clientX - r.left;
-      py = e.clientY - r.top;
-      target = px >= 0 && py >= 0 && px <= r.width && py <= r.height ? 1 : 0;
+      Object.assign(pointer, local(e), { active: true });
+    };
+    const onLeave = () => {
+      pointer.active = false;
+    };
+    const onDown = (e: PointerEvent) => {
+      if ((e.target as HTMLElement).closest("a, button, [data-sticker]")) return;
+      ripples.push({ ...local(e), t: performance.now() });
     };
 
-    if (reduce) {
-      draw(2);
-      const ro = new ResizeObserver(() => {
-        resize();
-        draw(2);
-      });
-      if (canvas.parentElement) ro.observe(canvas.parentElement);
-      return () => ro.disconnect();
-    }
-
+    readColors();
+    const mo = new MutationObserver(() => {
+      readColors();
+      if (reduced) frame(performance.now());
+    });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     const ro = new ResizeObserver(resize);
-    if (canvas.parentElement) ro.observe(canvas.parentElement);
-    window.addEventListener("pointermove", onMove, { passive: true });
-
-    let raf = 0;
-    let lastDraw = 0;
-    let frame = 0;
-    const loop = (now: number) => {
-      raf = requestAnimationFrame(loop);
-      if (now - lastDraw < 33) return; // ~30 fps is plenty for slow waves
-      lastDraw = now;
-      strength += (target - strength) * 0.12;
-      if (++frame % 60 === 0) readColors();
-      draw(now / 1000);
-    };
-    const start = () => {
-      if (!raf) raf = requestAnimationFrame(loop);
-    };
-    const stop = () => {
-      cancelAnimationFrame(raf);
-      raf = 0;
-    };
-    let visible = true;
-    const io = new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting;
-      if (visible && !document.hidden) start();
-      else stop();
+    ro.observe(canvas);
+    const io = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
     });
     io.observe(canvas);
-    const onVis = () => (document.hidden || !visible ? stop() : start());
-    document.addEventListener("visibilitychange", onVis);
+    resize();
+
+    if (!reduced) {
+      host.addEventListener("pointermove", onMove, { passive: true });
+      host.addEventListener("pointerleave", onLeave);
+      host.addEventListener("pointerdown", onDown);
+      raf = requestAnimationFrame(loop);
+    }
+
     return () => {
-      stop();
-      io.disconnect();
+      cancelAnimationFrame(raf);
+      mo.disconnect();
       ro.disconnect();
-      window.removeEventListener("pointermove", onMove);
-      document.removeEventListener("visibilitychange", onVis);
+      io.disconnect();
+      host.removeEventListener("pointermove", onMove);
+      host.removeEventListener("pointerleave", onLeave);
+      host.removeEventListener("pointerdown", onDown);
     };
   }, []);
 
-  return <canvas ref={ref} className="hero-field pointer-events-none absolute inset-0 size-full" />;
+  return (
+    <>
+      <canvas ref={canvasRef} aria-hidden className="pointer-events-none absolute inset-0 size-full" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-bg to-transparent" />
+    </>
+  );
 }
