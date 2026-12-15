@@ -3,17 +3,21 @@
 export const bio = {
   name: "Rishabh Shah",
   givenName: "Rishabh",
+  /** What he goes by; used for everything the page displays. */
+  preferredName: "Rishi Shah",
+  preferredGivenName: "Rishi",
   familyName: "Shah",
   additionalName: "Sanjeev",
-  alternateNames: ["Rishabh Sanjeev Shah", "Rishii Shah"] as const,
+  alternateNames: ["Rishi Shah", "Rishabh Sanjeev Shah", "Rishii Shah"] as const,
   title: "Software Engineer & ML Researcher",
   tagline: "Building at the intersection of engineering and intelligence.",
   description:
     "Rutgers M.S. Computer Science student and two-time hackathon winner building scalable backends, AI-enabled full-stack products, and computer vision research.",
-  seoTitle: "Rishabh Shah Portfolio | Software Engineer & ML Researcher",
+  seoTitle: "Rishi Shah (Rishabh Shah) | Software Engineer & ML Researcher",
   seoDescription:
-    "Rishabh Shah. Rutgers M.S. Computer Science student and two-time hackathon winner building scalable backends, AI-enabled full-stack products, and computer vision research.",
+    "Rishi (Rishabh) Shah. Rutgers M.S. Computer Science student and two-time hackathon winner building scalable backends, AI-enabled full-stack products, and computer vision research.",
   keywords: [
+    "Rishi Shah",
     "Rishabh Shah",
     "Rishabh Shah portfolio",
     "Rishabh Shah software engineer",
@@ -29,7 +33,7 @@ export const bio = {
   linkedin: "https://www.linkedin.com/in/rishabh-shah1/",
   /** Extra identity URLs for sameAs / entity linking (not shown in UI). */
   profiles: [
-    "https://devpost.com/rishabh-shah",
+    "https://devpost.com/rs2780",
     "https://www.cs.rutgers.edu/people/directory.php?netid=rs2780&type=grad",
   ] as const,
   location: "New Brunswick, NJ",
@@ -388,6 +392,17 @@ export const projects: Project[] = [
       "Strict response schemas make agent tooling reliable; free-form dumps create brittle consumers.",
       "Local-first indexing keeps agent context fast and private without shipping whole repositories to a model.",
     ],
+  },
+  {
+    slug: "devcode",
+    year: "2026",
+    title: "DevCode",
+    tagline:
+      "Agentic coding harness in Rust, in the class of Claude Code and OpenCode: ask, plan, and build profiles, with test, lint, and compiler gates before a change counts as done.",
+    tech: ["Rust", "TUI", "OpenAI-compatible APIs", "NVIDIA NIM"],
+    tags: ["Developer Tools", "Systems", "AI/ML"],
+    links: [{ type: "source", url: "https://github.com/RishiiShah/DevCode" }],
+    featured: true,
   },
   {
     slug: "composur",

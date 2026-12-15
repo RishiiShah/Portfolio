@@ -1,0 +1,161 @@
+import { bio, education, experience, projects, publications, stack, teaching, type Project, type ProjectLink } from "@/data";
+
+/** Everything the results page shows, flattened into searchable entries. */
+
+export type Tab = "all" | "projects" | "research" | "experience" | "skills";
+
+const month = (d: string) => d.replace(/^(\w{3})\w*/, "$1");
+const host = (url: string) => new URL(url).hostname.replace(/^www\./, "");
+
+export const linkLabel: Record<ProjectLink["type"], string> = {
+  demo: "Live site",
+  video: "Video",
+  source: "Source",
+  paper: "Paper",
+  blog: "Blog",
+  package: "PyPI",
+};
+
+/** Site line and breadcrumb under a result, taken from its main link. */
+function crumbs(p: Project) {
+  const main = p.links?.find((l) => l.type === "demo") ?? p.links?.[0];
+  if (!main) return { site: "github.com", path: ["RishiiShah", p.title], url: undefined };
+  const u = new URL(main.url);
+  const site = host(main.url);
+  const path = site === "github.com" ? u.pathname.split("/").filter(Boolean) : ["Projects", p.title.split(":")[0]];
+  return { site, path, url: main.url };
+}
+
+/** Shown first, in this order; everything else keeps its data order. */
+const pinned = ["csegraph", "devcode"];
+const rank = (slug: string) => (pinned.includes(slug) ? pinned.indexOf(slug) : pinned.length);
+
+export const projectResults = [...projects].sort((a, b) => rank(a.slug) - rank(b.slug)).map((p) => ({
+  ...p,
+  name: p.title.split(":")[0],
+  ...crumbs(p),
+  search: [p.title, p.tagline, p.year, p.award, ...p.tech, ...p.tags].join(" ").toLowerCase(),
+}));
+
+/** Featured work plus anything that won an award, pinned projects first. */
+export const topProjects = projectResults.filter((p) => p.featured || p.award);
+export const moreProjects = projectResults.filter((p) => !p.featured && !p.award);
+
+const initials = (name: string) => {
+  const parts = name.split(" ");
+  return `${parts[0][0]} ${parts[parts.length - 1]}`;
+};
+
+export const paperResults = [...publications]
+  .sort((a, b) => b.year - a.year)
+  .map((p) => ({
+    ...p,
+    short: p.title.split(":")[0],
+    byline: p.authors.map(initials).join(", "),
+    source: p.publisher ?? p.venue.split(",")[0],
+    site: p.links?.[0] ? host(p.links[0].url) : undefined,
+    search: [p.title, p.venue, p.publisher, p.year, p.abstract, ...p.authors].join(" ").toLowerCase(),
+  }));
+
+export const roleResults = [
+  {
+    key: "teaching",
+    role: teaching.role,
+    detail: teaching.courseShort,
+    org: teaching.organization,
+    site: "cs.rutgers.edu",
+    when: `${month(teaching.start)} - Present`,
+    summary: teaching.bullets[0],
+    bullets: [...teaching.bullets],
+    highlights: [] as { value: string; label: string }[],
+    tech: [] as string[],
+  },
+  ...experience.map((e) => ({
+    key: e.organization,
+    role: e.role,
+    detail: undefined as string | undefined,
+    org: e.organization,
+    site: e.location ?? "",
+    when: `${month(e.start)} - ${month(e.end)}`,
+    summary: e.summary ?? e.bullets[0],
+    bullets: e.bullets,
+    highlights: e.highlights ?? [],
+    tech: e.tech ?? [],
+  })),
+].map((r) => ({ ...r, search: [r.role, r.detail, r.org, r.summary, ...r.bullets, ...r.tech].join(" ").toLowerCase() }));
+
+export const eduResults = education.map((e) => ({
+  key: e.degree,
+  degree: e.degree,
+  school: e.institution.replace(/ - New Brunswick$/, ""),
+  when: `${month(e.start)} - ${month(e.end)}`,
+  end: e.end.match(/\d{4}/)?.[0] ?? e.end,
+  location: e.location,
+  search: [e.degree, e.institution, e.location, ...e.coursework.flatMap((c) => c.courses)].join(" ").toLowerCase(),
+}));
+
+/** How many projects and roles list a skill in their stack. */
+const usedIn = (skill: string) => {
+  const s = skill.toLowerCase();
+  const has = (tech: readonly string[] | undefined) => tech?.some((t) => t.toLowerCase() === s) ?? false;
+  return projects.filter((p) => has(p.tech)).length + experience.filter((e) => has(e.tech)).length;
+};
+
+export const skillGroups = stack.map((g) => ({
+  name: g.name,
+  blurb: g.blurb,
+  items: g.items.map((name) => ({ name, uses: usedIn(name), search: `${name} ${g.name}`.toLowerCase() })),
+}));
+
+/** Most-used skills for the summary card on the All tab. */
+export const topSkills = skillGroups
+  .flatMap((g) => g.items)
+  .filter((s) => s.uses > 1)
+  .sort((a, b) => b.uses - a.uses)
+  .slice(0, 12);
+
+export const awards = projects.filter((p) => p.award).map((p) => ({ award: p.award!, project: p.title.split(":")[0] }));
+
+const masters = eduResults[0];
+const bachelors = eduResults[1];
+
+export const peopleAlsoAsk = [
+  {
+    q: `Where does ${bio.preferredGivenName} study?`,
+    a: `${masters.degree} at ${education[0].institution}, finishing ${masters.end}. Before that, a ${bachelors.degree} from the ${bachelors.school} (${bachelors.end}).`,
+  },
+  {
+    q: `What has ${bio.preferredName} built?`,
+    a: `${topProjects.map((p) => p.name).join(", ")}. ${topProjects[0].name}: ${topProjects[0].tagline}`,
+  },
+  {
+    q: `Has ${bio.preferredGivenName} won any hackathons?`,
+    a: `Yes, ${awards.length}. ${awards.map((a) => `${a.award} (${a.project})`).join("; ")}.`,
+  },
+  {
+    q: `What languages does ${bio.preferredGivenName} write?`,
+    a: `${stack[0].items.join(", ")}.`,
+  },
+];
+
+/** Searches that run on this page. */
+export const relatedSearches = ["csegraph", "computer vision", "hackathon", "python", "next.js", "rutgers"];
+
+/** Words that match the person rather than a result, ignored when filtering. */
+const nameWords = new Set(["rishi", "rishabh", "shah", "rishii", "sanjeev", "portfolio"]);
+
+export const terms = (query: string) =>
+  query
+    .toLowerCase()
+    .split(/\s+/)
+    .filter((t) => t && !nameWords.has(t));
+
+const escape = (w: string) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * Whole-word match, so "go" doesn't hit "google" or "django".
+ * Words of 4+ characters also match as a prefix, so "postgres" finds "postgresql".
+ */
+const wordRe = (w: string) => new RegExp(`(^|[^a-z0-9])${escape(w)}${w.length >= 4 ? "" : "(?![a-z0-9])"}`);
+
+export const matches = (text: string, words: string[]) => words.every((w) => wordRe(w).test(text));

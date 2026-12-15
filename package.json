@@ -10,7 +10,6 @@
     "icons": "node scripts/build-tech-icons.mjs"
   },
   "dependencies": {
-    "@vercel/analytics": "^2.0.1",
     "next": "^16.2.6",
     "react": "^19.2.5",
     "react-dom": "^19.2.5"
