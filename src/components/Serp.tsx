@@ -41,8 +41,8 @@ import {
 const DEFAULT_QUERY = bio.preferredName.toLowerCase();
 
 const tabs: { id: Tab; label: string; Icon: typeof AllIcon }[] = [
-  { id: "all", label: "All", Icon: AllIcon },
   { id: "ai", label: "AI Mode", Icon: SparkIcon },
+  { id: "all", label: "All", Icon: AllIcon },
   { id: "projects", label: "Projects", Icon: CodeIcon },
   { id: "research", label: "Research", Icon: PaperIcon },
   { id: "experience", label: "Experience", Icon: BriefcaseIcon },
