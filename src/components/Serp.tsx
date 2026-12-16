@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { bio } from "@/data";
+import { useSpeech } from "./useSpeech";
 import {
   AllIcon,
   BriefcaseIcon,
@@ -53,6 +54,12 @@ export default function Serp() {
   const [draft, setDraft] = useState(DEFAULT_QUERY);
   const [query, setQuery] = useState(DEFAULT_QUERY);
   const [tab, setTab] = useState<Tab>("all");
+
+  // Voice search: live transcript fills the box, the final result runs a search.
+  const speech = useSpeech({
+    onResult: (text) => setDraft(text),
+    onFinal: (text) => run(text.toLowerCase(), tab === "interests" ? "all" : tab),
+  });
 
   const words = terms(query);
   const filtered = words.length > 0;
@@ -118,9 +125,21 @@ export default function Serp() {
               </button>
             )}
             <span className="search-sep" aria-hidden />
-            <span className="search-deco" aria-hidden>
-              <MicIcon className="mic" />
-              <LensIcon className="lens" />
+            <span className="search-deco">
+              {speech.supported ? (
+                <button
+                  type="button"
+                  className={`mic-btn${speech.listening ? " listening" : ""}`}
+                  aria-label={speech.listening ? "Stop voice search" : "Search by voice"}
+                  aria-pressed={speech.listening}
+                  onClick={() => (speech.listening ? speech.stop() : speech.start())}
+                >
+                  <MicIcon className="mic" />
+                </button>
+              ) : (
+                <MicIcon className="mic" aria-hidden />
+              )}
+              <LensIcon className="lens" aria-hidden />
             </span>
             <button type="submit" className="search-go" aria-label="Search">
               <SearchIcon />
