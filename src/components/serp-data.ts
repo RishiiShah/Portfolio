@@ -2,7 +2,7 @@ import { bio, education, experience, projects, publications, stack, teaching, ty
 
 /** Everything the results page shows, flattened into searchable entries. */
 
-export type Tab = "all" | "projects" | "research" | "experience" | "skills";
+export type Tab = "all" | "projects" | "research" | "experience" | "skills" | "interests";
 
 const month = (d: string) => d.replace(/^(\w{3})\w*/, "$1");
 const host = (url: string) => new URL(url).hostname.replace(/^www\./, "");

@@ -5,6 +5,7 @@ import { bio } from "@/data";
 import {
   AllIcon,
   BriefcaseIcon,
+  InterestsIcon,
   SkillsIcon,
   CloseIcon,
   CodeIcon,
@@ -42,6 +43,7 @@ const tabs: { id: Tab; label: string; Icon: typeof AllIcon }[] = [
   { id: "research", label: "Research", Icon: PaperIcon },
   { id: "experience", label: "Experience", Icon: BriefcaseIcon },
   { id: "skills", label: "Skills", Icon: SkillsIcon },
+  { id: "interests", label: "Interests", Icon: InterestsIcon },
 ];
 
 /** Google's letter colours, cycled over the name. */
@@ -69,6 +71,7 @@ export default function Serp() {
     research: papers.length,
     experience: roles.length + schools.length,
     skills: skills.length,
+    interests: 0,
   };
   const count = counts[tab];
 
@@ -157,11 +160,21 @@ export default function Serp() {
         <KnowledgePanel />
 
         <main key={`${tab}:${query}`} id="results" className="results" role="tabpanel" aria-labelledby={`tab-${tab}`}>
-          <p className="stats">
-            About {count} result{count === 1 ? "" : "s"} ({(0.18 + (count % 7) / 100).toFixed(2)} seconds)
-          </p>
+          {tab !== "interests" && (
+            <p className="stats">
+              About {count} result{count === 1 ? "" : "s"} ({(0.18 + (count % 7) / 100).toFixed(2)} seconds)
+            </p>
+          )}
 
-          {count === 0 && (
+          {tab === "interests" && (
+            <div className="under-construction" role="status">
+              <span className="uc-badge">Beta</span>
+              <h2>Interests</h2>
+              <p>Build in progress.</p>
+            </div>
+          )}
+
+          {tab !== "interests" && count === 0 && (
             <div className="empty">
               <p>
                 Your search - <b>{query}</b> - did not match any of {bio.preferredGivenName}&apos;s{" "}
