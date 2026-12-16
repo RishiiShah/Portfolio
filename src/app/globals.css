@@ -24,6 +24,7 @@
   --side: 372px;
   --indent: 180px;
   --spring: cubic-bezier(.34, 1.4, .64, 1);
+  --ease: cubic-bezier(.2, .6, .2, 1);
 
   background: var(--bg);
   color: var(--text);
@@ -475,6 +476,7 @@ button.avatar:focus-visible + .avatar-tip {
   color: var(--muted);
   font: 14px var(--ui);
   white-space: nowrap;
+  transition: color .15s, border-color .2s;
 }
 
 .tab svg {
@@ -509,12 +511,37 @@ button.avatar:focus-visible + .avatar-tip {
   min-width: 0;
 }
 
+/* Results rise and fade in, staggered top to bottom, like search results
+   appearing. The <main> is keyed on tab+query, so this re-runs on each
+   search and tab switch. */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.results > * {
+  animation: reveal .36s var(--ease) both;
+}
+
+.results > :nth-child(1) { animation-delay: 0ms; }
+.results > :nth-child(2) { animation-delay: 45ms; }
+.results > :nth-child(3) { animation-delay: 90ms; }
+.results > :nth-child(4) { animation-delay: 135ms; }
+.results > :nth-child(5) { animation-delay: 180ms; }
+.results > :nth-child(6) { animation-delay: 225ms; }
+.results > :nth-child(7) { animation-delay: 270ms; }
+.results > :nth-child(n + 8) { animation-delay: 300ms; }
+
 .kp {
   grid-column: 2;
   grid-row: 1;
   display: grid;
   gap: 16px;
   margin-top: 24px;
+  animation: reveal .4s var(--ease) both;
+  animation-delay: 120ms;
 }
 
 .stats {
@@ -978,13 +1005,14 @@ section > .card-more {
   border-radius: 8px;
   color: var(--text);
   font: 500 14px var(--ui);
-  transition: background .15s, border-color .15s, color .15s;
+  transition: background .15s, border-color .15s, color .15s, transform .15s;
 }
 
 .skill:hover {
   background: #e8f0fe;
   border-color: #d2e3fc;
   color: #174ea6;
+  transform: translateY(-1px);
 }
 
 .skill:active {
@@ -1322,5 +1350,17 @@ section > .card-more {
   .foot p,
   .foot-links {
     padding: 14px 16px;
+  }
+}
+
+/* Honour the OS "reduce motion" setting: no entry animations, no transitions. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

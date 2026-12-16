@@ -156,7 +156,7 @@ export default function Serp() {
       <div className="page" data-tab={tab}>
         <KnowledgePanel />
 
-        <main id="results" className="results" role="tabpanel" aria-labelledby={`tab-${tab}`}>
+        <main key={`${tab}:${query}`} id="results" className="results" role="tabpanel" aria-labelledby={`tab-${tab}`}>
           <p className="stats">
             About {count} result{count === 1 ? "" : "s"} ({(0.18 + (count % 7) / 100).toFixed(2)} seconds)
           </p>
