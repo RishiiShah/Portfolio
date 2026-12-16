@@ -121,14 +121,43 @@ export function Project({ p }: { p: ProjectR }) {
       <p className="stack">
         <b>Stack:</b> {p.tech.slice(0, 6).join(", ")}
       </p>
-      {p.links && p.links.length > 1 && (
-        <p className="sitelinks">
-          {p.links.map((l) => (
-            <a key={l.url} href={l.url}>
-              {linkLabel[l.type]}
-            </a>
-          ))}
-        </p>
+      <p className="sitelinks">
+        {p.links?.map((l) => (
+          <a key={l.url} href={l.url}>
+            {linkLabel[l.type]}
+          </a>
+        ))}
+        {p.caseStudy && (
+          <button
+            className="sitelink-toggle"
+            aria-expanded={false}
+            onClick={(e) => {
+              const panel = e.currentTarget.closest("article")!.querySelector(".cached") as HTMLElement;
+              const open = panel.hasAttribute("hidden");
+              panel.toggleAttribute("hidden", !open);
+              e.currentTarget.setAttribute("aria-expanded", String(open));
+              e.currentTarget.textContent = open ? "Hide details" : "Details";
+            }}
+          >
+            Details
+          </button>
+        )}
+      </p>
+      {p.caseStudy && (
+        <div className="cached" hidden>
+          <div>
+            <span className="cached-k">Problem</span>
+            <p>{p.caseStudy.problem}</p>
+          </div>
+          <div>
+            <span className="cached-k">Built</span>
+            <p>{p.caseStudy.built}</p>
+          </div>
+          <div>
+            <span className="cached-k">Result</span>
+            <p>{p.caseStudy.result}</p>
+          </div>
+        </div>
       )}
     </article>
   );

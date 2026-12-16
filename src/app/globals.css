@@ -278,7 +278,7 @@ button.avatar[aria-expanded="true"] {
 }
 
 button.avatar:hover span {
-  background: #8fcdf6;
+  background: #5a95f5;
 }
 
 .avatar-tip {
@@ -383,9 +383,9 @@ button.avatar:focus-visible + .avatar-tip {
   height: 76px;
   border: 3px solid #e9eef6;
   border-radius: 50%;
-  background: #a8d8f8;
-  color: #0b3d63;
-  font-size: 36px;
+  background: #4285f4;
+  color: #fff;
+  font: italic 600 40px Georgia, "Times New Roman", serif;
 }
 
 .account-hi {
@@ -497,10 +497,10 @@ button.avatar:focus-visible + .avatar-tip {
   height: 34px;
   border: 2px solid var(--bg);
   border-radius: 50%;
-  /* Baby blue; white text would fail contrast, so the letter is dark navy. */
-  background: #a8d8f8;
-  color: #0b3d63;
-  font: 500 16px var(--ui);
+  /* Royal blue with a white R, matching the favicon. Italic nods to its cursive. */
+  background: #4285f4;
+  color: #fff;
+  font: italic 600 17px Georgia, "Times New Roman", serif;
 }
 
 .tabs {
@@ -589,11 +589,28 @@ button.avatar:focus-visible + .avatar-tip {
   animation-delay: 120ms;
 }
 
+.stats-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
 .stats {
   margin: 0;
   padding: 14px 0 12px;
   color: var(--muted);
   font-size: 14px;
+}
+
+.lucky {
+  flex: none;
+  color: var(--accent);
+  font-size: 14px;
+}
+
+.lucky:hover {
+  text-decoration: underline;
 }
 
 .sr-only {
@@ -734,13 +751,67 @@ h3.result-title:not(:has(a)) {
   margin: 8px 0 0;
 }
 
-.sitelinks a {
+.sitelinks a,
+.sitelink-toggle {
   color: var(--link);
   font-size: 14px;
 }
 
-.sitelinks a:hover {
+.sitelinks a:hover,
+.sitelink-toggle:hover {
   text-decoration: underline;
+}
+
+.sitelink-toggle {
+  display: inline-flex;
+  align-items: center;
+}
+
+.sitelink-toggle::before {
+  content: "▸";
+  margin-right: 5px;
+  font-size: 11px;
+}
+
+.sitelink-toggle[aria-expanded="true"]::before {
+  content: "▾";
+}
+
+/* Inline "cached page" panel: the project's case study. */
+.cached {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+  background: #f8f9fb;
+  animation: reveal .25s var(--ease) both;
+}
+
+.cached-k {
+  font: 700 11px var(--ui);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.cached p {
+  margin: 4px 0 0;
+  color: var(--snippet);
+  line-height: 1.5;
+  max-width: 68ch;
+}
+
+.did-you-mean {
+  font-size: 16px;
+  font-style: italic;
+  color: var(--text);
+}
+
+.did-you-mean .text-link {
+  font-weight: 700;
 }
 
 .badges {

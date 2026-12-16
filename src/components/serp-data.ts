@@ -188,3 +188,40 @@ const escape = (w: string) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const wordRe = (w: string) => new RegExp(`(^|[^a-z0-9])${escape(w)}${w.length >= 4 ? "" : "(?![a-z0-9])"}`);
 
 export const matches = (text: string, words: string[]) => words.every((w) => wordRe(w).test(text));
+
+/** Every searchable term, for "did you mean" suggestions. */
+const vocabulary = [
+  ...new Set([
+    ...projects.flatMap((p) => [...p.tech, ...p.tags, p.title.split(":")[0]]),
+    ...skillGroups.flatMap((g) => g.items.map((s) => s.name)),
+    "research",
+    "rutgers",
+    "hackathon",
+  ]),
+].map((t) => t.toLowerCase());
+
+function editDistance(a: string, b: string): number {
+  const m = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 0; j <= b.length; j++) m[0][j] = j;
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++)
+      m[i][j] = Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return m[a.length][b.length];
+}
+
+/** The closest known term to a missed query, or null if nothing is close. */
+export function didYouMean(query: string): string | null {
+  const q = terms(query).join(" ").trim();
+  if (q.length < 3) return null;
+  let best: string | null = null;
+  let bestD = Infinity;
+  for (const term of vocabulary) {
+    const d = editDistance(q, term);
+    // Allow more slack for longer terms; require a real overlap.
+    if (d < bestD && d <= Math.max(1, Math.floor(term.length / 3))) {
+      bestD = d;
+      best = term;
+    }
+  }
+  return best;
+}

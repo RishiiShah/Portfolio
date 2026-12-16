@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { bio } from "@/data";
 import { useSpeech } from "./useSpeech";
 import {
@@ -25,6 +25,7 @@ import AiMode from "./AiMode";
 import KnowledgePanel from "./KnowledgePanel";
 import { Chips, Education, More, PeopleAlsoAsk, Project, Related, Role, Scholar, Paper, Skills, SkillsCard } from "./Results";
 import {
+  didYouMean,
   eduResults,
   matches,
   moreProjects,
@@ -85,6 +86,9 @@ export default function Serp() {
     ai: 0,
   };
   const count = counts[tab];
+  const suggestion = count === 0 && filtered ? didYouMean(query) : null;
+  // "I'm Feeling Lucky": the top project's live site, or its first link.
+  const luckyUrl = topProjects[0]?.url ?? topProjects[0]?.links?.[0]?.url;
 
   const run = (q: string, t: Tab = "all") => {
     setDraft(q);
@@ -96,6 +100,19 @@ export default function Serp() {
   const submit = (e: FormEvent) => {
     e.preventDefault();
     run(draft.trim() || DEFAULT_QUERY, tab);
+  };
+
+  // Arrow keys move between tabs (ARIA tablist pattern); Home/End jump to ends.
+  const onTabKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    const keys = ["ArrowRight", "ArrowLeft", "Home", "End"];
+    if (!keys.includes(e.key)) return;
+    e.preventDefault();
+    const i = tabs.findIndex((t) => t.id === tab);
+    const next =
+      e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : e.key === "ArrowRight" ? (i + 1) % tabs.length : (i - 1 + tabs.length) % tabs.length;
+    const id = tabs[next].id;
+    run(query, id);
+    requestAnimationFrame(() => document.getElementById(`tab-${id}`)?.focus());
   };
 
   return (
@@ -161,7 +178,7 @@ export default function Serp() {
           </nav>
         </div>
 
-        <div className="tabs" role="tablist" aria-label="Result types">
+        <div className="tabs" role="tablist" aria-label="Result types" onKeyDown={onTabKey}>
           {tabs.map(({ id, label, Icon }) => (
             <button
               key={id}
@@ -169,6 +186,7 @@ export default function Serp() {
               id={`tab-${id}`}
               aria-selected={tab === id}
               aria-controls="results"
+              tabIndex={tab === id ? 0 : -1}
               className="tab"
               onClick={() => run(query, id)}
             >
@@ -184,9 +202,16 @@ export default function Serp() {
 
         <main key={`${tab}:${query}`} id="results" className="results" role="tabpanel" aria-labelledby={`tab-${tab}`}>
           {tab !== "interests" && tab !== "ai" && (
-            <p className="stats">
-              About {count} result{count === 1 ? "" : "s"} ({(0.18 + (count % 7) / 100).toFixed(2)} seconds)
-            </p>
+            <div className="stats-row">
+              <p className="stats">
+                About {count} result{count === 1 ? "" : "s"} ({(0.18 + (count % 7) / 100).toFixed(2)} seconds)
+              </p>
+              {tab === "all" && !filtered && luckyUrl && (
+                <a className="lucky" href={luckyUrl}>
+                  I&apos;m Feeling Lucky
+                </a>
+              )}
+            </div>
           )}
 
           {tab === "ai" && <AiMode onSearch={(q) => run(q)} onTab={(t) => run(query, t)} />}
@@ -201,6 +226,15 @@ export default function Serp() {
 
           {tab !== "interests" && tab !== "ai" && count === 0 && (
             <div className="empty">
+              {suggestion && (
+                <p className="did-you-mean">
+                  Did you mean{" "}
+                  <button className="text-link" onClick={() => run(`${DEFAULT_QUERY} ${suggestion}`, tab)}>
+                    {suggestion}
+                  </button>
+                  ?
+                </p>
+              )}
               <p>
                 Your search - <b>{query}</b> - did not match any of {bio.preferredGivenName}&apos;s{" "}
                 {tab === "all" ? "work" : tabs.find((t) => t.id === tab)!.label.toLowerCase()}.
