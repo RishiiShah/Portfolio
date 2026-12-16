@@ -8,6 +8,7 @@ import {
   BriefcaseIcon,
   InterestsIcon,
   SkillsIcon,
+  SparkIcon,
   CloseIcon,
   CodeIcon,
   DevpostIcon,
@@ -20,6 +21,7 @@ import {
   SearchIcon,
 } from "./Icons";
 import AccountMenu from "./AccountMenu";
+import AiMode from "./AiMode";
 import KnowledgePanel from "./KnowledgePanel";
 import { Chips, Education, More, PeopleAlsoAsk, Project, Related, Role, Scholar, Paper, Skills, SkillsCard } from "./Results";
 import {
@@ -40,6 +42,7 @@ const DEFAULT_QUERY = bio.preferredName.toLowerCase();
 
 const tabs: { id: Tab; label: string; Icon: typeof AllIcon }[] = [
   { id: "all", label: "All", Icon: AllIcon },
+  { id: "ai", label: "AI Mode", Icon: SparkIcon },
   { id: "projects", label: "Projects", Icon: CodeIcon },
   { id: "research", label: "Research", Icon: PaperIcon },
   { id: "experience", label: "Experience", Icon: BriefcaseIcon },
@@ -79,6 +82,7 @@ export default function Serp() {
     experience: roles.length + schools.length,
     skills: skills.length,
     interests: 0,
+    ai: 0,
   };
   const count = counts[tab];
 
@@ -179,11 +183,13 @@ export default function Serp() {
         <KnowledgePanel />
 
         <main key={`${tab}:${query}`} id="results" className="results" role="tabpanel" aria-labelledby={`tab-${tab}`}>
-          {tab !== "interests" && (
+          {tab !== "interests" && tab !== "ai" && (
             <p className="stats">
               About {count} result{count === 1 ? "" : "s"} ({(0.18 + (count % 7) / 100).toFixed(2)} seconds)
             </p>
           )}
+
+          {tab === "ai" && <AiMode onSearch={(q) => run(q)} onTab={(t) => run(query, t)} />}
 
           {tab === "interests" && (
             <div className="under-construction" role="status">
@@ -193,7 +199,7 @@ export default function Serp() {
             </div>
           )}
 
-          {tab !== "interests" && count === 0 && (
+          {tab !== "interests" && tab !== "ai" && count === 0 && (
             <div className="empty">
               <p>
                 Your search - <b>{query}</b> - did not match any of {bio.preferredGivenName}&apos;s{" "}

@@ -2,7 +2,10 @@ import { bio, education, experience, projects, publications, stack, teaching, ty
 
 /** Everything the results page shows, flattened into searchable entries. */
 
-export type Tab = "all" | "projects" | "research" | "experience" | "skills" | "interests";
+export type Tab = "all" | "ai" | "projects" | "research" | "experience" | "skills" | "interests";
+
+const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+const trimEnd = (s: string) => s.replace(/[.\s]+$/, "");
 
 const month = (d: string) => d.replace(/^(\w{3})\w*/, "$1");
 const host = (url: string) => new URL(url).hostname.replace(/^www\./, "");
@@ -140,6 +143,32 @@ export const peopleAlsoAsk = [
 
 /** Searches that run on this page. */
 export const relatedSearches = ["csegraph", "computer vision", "hackathon", "python", "next.js", "rutgers"];
+
+/**
+ * The AI Mode overview, composed from this site's own data. It is a canned
+ * summary, not a live model, and the UI says so. Paragraphs stream in word by
+ * word to read like a generated answer.
+ */
+export const aiOverview = {
+  paragraphs: [
+    `${bio.preferredName} is a ${bio.title.toLowerCase()} finishing an ${masters.degree} at ${education[0].institution} (${masters.end}), after a ${bachelors.degree} from the ${bachelors.school}. He builds scalable backends, AI-enabled full-stack products, and computer vision research.`,
+    `His work spans ${topProjects.length} featured projects, ${paperResults.length} published papers, and ${awards.length} hackathon wins. Recent highlights include ${topProjects[0].name} (${trimEnd(lowerFirst(topProjects[0].tagline))}) and ${topProjects[1].name} (${trimEnd(lowerFirst(topProjects[1].tagline))}).`,
+    `On the research side, he has published with ${[...new Set(paperResults.map((p) => p.source.split(" · ")[0]))].join(", ")}, on topics from vision-based traffic surveillance to synthetic financial time series. He works day to day in ${stack[0].items.slice(0, 4).join(", ")}, and is based in ${bio.location}.`,
+  ],
+  // Each follow-up runs a search that actually returns results.
+  followUps: [
+    { label: `Show ${topProjects[0].name}`, query: topProjects[0].name },
+    { label: "What has he built with Python?", query: "python" },
+    { label: "Show the research", query: "paper" },
+    { label: "Where did he study?", query: "rutgers" },
+  ],
+  sources: [
+    { label: "Projects", tab: "projects" as Tab },
+    { label: "Research", tab: "research" as Tab },
+    { label: "Experience", tab: "experience" as Tab },
+    { label: "GitHub", href: bio.github },
+  ],
+};
 
 /** Words that match the person rather than a result, ignored when filtering. */
 const nameWords = new Set(["rishi", "rishabh", "shah", "rishii", "sanjeev", "portfolio"]);
