@@ -1,10 +1,13 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
 export const size = { width: 64, height: 64 };
 export const contentType = "image/png";
 
-/** A terminal prompt: a baby-blue ">" chevron and a blinking cursor block on ink. */
-export default function Icon() {
+/** Royal-blue tile with a cursive white "R". */
+export default async function Icon() {
+  const script = await readFile(join(process.cwd(), "src/app/_fonts/dancing-700.woff"));
   return new ImageResponse(
     (
       <div
@@ -14,15 +17,17 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          gap: 5,
-          background: "#0d0d0c",
+          background: "#4285f4",
           borderRadius: 13,
+          color: "#fff",
+          fontFamily: "Dancing Script",
+          fontSize: 52,
+          paddingBottom: 6,
         }}
       >
-        <div style={{ display: "flex", fontSize: 34, fontWeight: 800, color: "#5ee0ff", fontFamily: "monospace" }}>&gt;</div>
-        <div style={{ display: "flex", width: 9, height: 24, background: "#a8d8f8", borderRadius: 1 }} />
+        R
       </div>
     ),
-    size,
+    { ...size, fonts: [{ name: "Dancing Script", data: script, style: "normal" }] },
   );
 }

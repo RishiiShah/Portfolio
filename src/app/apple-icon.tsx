@@ -1,10 +1,13 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
 export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
 
-/** Same terminal-prompt mark as the favicon, scaled up for the home screen. */
-export default function AppleIcon() {
+/** Same royal-blue cursive "R" as the favicon, scaled for the home screen. */
+export default async function AppleIcon() {
+  const script = await readFile(join(process.cwd(), "src/app/_fonts/dancing-700.woff"));
   return new ImageResponse(
     (
       <div
@@ -14,15 +17,17 @@ export default function AppleIcon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          gap: 14,
-          background: "#0d0d0c",
+          background: "#4285f4",
           borderRadius: 40,
+          color: "#fff",
+          fontFamily: "Dancing Script",
+          fontSize: 140,
+          paddingBottom: 16,
         }}
       >
-        <div style={{ display: "flex", fontSize: 96, fontWeight: 800, color: "#5ee0ff", fontFamily: "monospace" }}>&gt;</div>
-        <div style={{ display: "flex", width: 24, height: 66, background: "#a8d8f8", borderRadius: 3 }} />
+        R
       </div>
     ),
-    size,
+    { ...size, fonts: [{ name: "Dancing Script", data: script, style: "normal" }] },
   );
 }
